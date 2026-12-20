@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.0]
+
 ### Added
 
 - An interactive quick start with browser, React and Node.js examples, SVG
@@ -14,6 +16,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Redesigned the homepage to show live Solandra sketches on a 3D laptop and
+  pen plotter.
 - Updated the site and development dependencies, including React, React Router,
   Tailwind CSS, Vite, Vitest and TypeScript. Development uses Node 26 and
   pnpm 12. The published library still has zero runtime dependencies.
