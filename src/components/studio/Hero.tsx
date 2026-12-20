@@ -200,7 +200,7 @@ export function Hero({ src, settings, setSettings }: Props) {
             <SceneBoundary onError={() => setRenderer("fallback")}>
               <Suspense fallback={null}>
                 <Scene
-                  {...{ plot, src, stacked, restart }}
+                  {...{ plot, src, stacked, restart, motion, visible }}
                   onReady={setReady}
                   running={playing && visible}
                 />

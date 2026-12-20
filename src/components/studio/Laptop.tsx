@@ -81,7 +81,7 @@ function Display({ src, onReady }: ScreenProps) {
 export function Laptop(props: ScreenProps) {
   const { texture } = useSurface(1584, 608, keyboard)
   return (
-    <group rotation={[0.34, 0.32, 0]} position={[0, -1.37, 0]}>
+    <>
       <Shadow width={4.6} depth={2.93} at={[0, 0, 0.02]} />
       <Part
         at={[0, 0.094, 0]}
@@ -153,6 +153,6 @@ export function Laptop(props: ScreenProps) {
           color="#535275"
         />
       </group>
-    </group>
+    </>
   )
 }

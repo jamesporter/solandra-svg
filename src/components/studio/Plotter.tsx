@@ -345,7 +345,7 @@ export function Plotter({ plot, running, restart }: PlotterProps) {
     pen.current.position.x = (x - 0.5) * width
   }, -1)
   return (
-    <group rotation={[0.72, -0.345, 0]} position={[0, -0.12, 0]}>
+    <>
       <Frame />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, paperY, 0]}>
         <planeGeometry args={[width, height]} />
@@ -358,6 +358,6 @@ export function Plotter({ plot, running, restart }: PlotterProps) {
         </group>
         <Cable pen={pen} />
       </group>
-    </group>
+    </>
   )
 }
