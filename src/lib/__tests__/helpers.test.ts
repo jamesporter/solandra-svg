@@ -131,7 +131,7 @@ describe("pathPoints", () => {
 describe("forAll", () => {
   it("runs the property once per run", () => {
     let runs = 0
-    forAll((rng) => rng.number(), () => void runs++, { runs: 12 })
+    forAll((rng) => rng.number(), () => { runs++ }, { runs: 12 })
     expect(runs).toBe(12)
   })
 

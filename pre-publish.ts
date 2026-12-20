@@ -1,8 +1,7 @@
 import fs from "fs"
 import path from "path"
-import { sync as rimrafSync } from "rimraf"
 
-rimrafSync("package")
+fs.rmSync("package", { recursive: true, force: true })
 fs.mkdirSync("package")
 
 const mainPackage = JSON.parse(fs.readFileSync("./package.json").toString())
