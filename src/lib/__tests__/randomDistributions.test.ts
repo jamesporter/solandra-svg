@@ -248,9 +248,9 @@ describe("proportionately respects its weights", () => {
     const counts = { a: 0, b: 0, c: 0 }
     for (let i = 0; i < SAMPLES; i++) {
       s.proportionately<void>([
-        [1, () => void counts.a++],
-        [3, () => void counts.b++],
-        [6, () => void counts.c++],
+        [1, () => { counts.a++ }],
+        [3, () => { counts.b++ }],
+        [6, () => { counts.c++ }],
       ])
     }
 

@@ -5,6 +5,9 @@
 // Run after `pnpm build:package`. Exits non-zero on any failure so CI catches
 // a broken publish before it ships.
 
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { createRequire } from "node:module"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { dirname, join } from "node:path"
@@ -82,6 +85,30 @@ check(
   }`,
   missingInCjs.length === 0 && missingInEsm.length === 0,
 )
+
+// These scripts live inside the built package, so importing "solandra-svg"
+// exercises the public exports map. Keep their output away from the originals.
+console.log("\nQuick start")
+const examples = join(root, "package/examples")
+const readme = readFileSync(join(root, "package/README.md"), "utf8")
+check(
+  "README contains the tested sketch",
+  readme.includes(readFileSync(join(examples, "ribbon.mjs"), "utf8").trim()),
+)
+check("npm README links resolve outside GitHub", !readme.includes("](./"))
+const output = mkdtempSync(join(tmpdir(), "solandra-sketches-"))
+try {
+  for (const name of ["ribbon", "rosette", "tiles", "plot"]) {
+    execFileSync(process.execPath, [join(examples, name + ".mjs")], {
+      cwd: output,
+    })
+    const drawing = readFileSync(join(output, name + ".svg"), "utf8")
+    const preview = readFileSync(join(examples, name + ".svg"), "utf8")
+    check(name + " matches the gallery preview", drawing === preview)
+  }
+} finally {
+  rmSync(output, { recursive: true, force: true })
+}
 
 if (failures.length > 0) {
   console.error(`\n✗ Package verification failed: ${failures.length} check(s).`)

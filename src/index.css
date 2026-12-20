@@ -24,14 +24,16 @@ a {
 }
 
 .sourceContainer {
-  background-color: #444;
+  background-color: #152137;
+  min-width: 0;
+  font-size: 0.875rem;
   padding: 1em;
   margin: 1em 0;
   border-radius: 0.5em;
   overflow-x: auto;
 }
 
-code {
+.sourceContainer code {
   color: #d9d9d9;
 }
 

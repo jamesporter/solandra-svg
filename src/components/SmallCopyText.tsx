@@ -1,21 +1,10 @@
-import { CopyIcon } from "lucide-react"
-import { toast } from "sonner"
+import { CopyButton } from "./CopyButton"
 
 export function SmallCopyText({ text }: { text: string }) {
   return (
-    <div className="flex flex-row gap-4 items-center bg-sky-200 dark:bg-sky-900 p-2 rounded justify-between">
-      <span className="font-mono text-sm text-zinc-700 dark:text-zinc-200">
-        {text}
-      </span>
-      <button
-        onClick={() => {
-          void navigator.clipboard.writeText(text)
-          toast.success("Copied to clipboard")
-        }}
-        className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-200 cursor-pointer"
-      >
-        <CopyIcon />
-      </button>
+    <div className="flex items-center gap-2 rounded-lg bg-sky-50 px-3 py-2 text-sky-950 dark:bg-sky-950 dark:text-sky-100">
+      <code className="flex-1 text-xs sm:text-sm">{text}</code>
+      <CopyButton text={text} label={`Copy ${text}`} />
     </div>
   )
 }

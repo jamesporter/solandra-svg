@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- An interactive quick start with browser, React and Node.js examples, SVG
+  downloads, a coordinate guide and three gallery sketches. The package checks
+  run the examples and compare the drawings with the published previews.
+
+### Changed
+
+- Updated the site and development dependencies, including React, React Router,
+  Tailwind CSS, Vite, Vitest and TypeScript. Development uses Node 26 and
+  pnpm 12. The published library still has zero runtime dependencies.
+
 ### Breaking changes
 
 - Pass radians to `skewX`, `skewY` and `arcTo`'s `xAxisRotation`. Convert old
