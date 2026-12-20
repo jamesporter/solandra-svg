@@ -1,12 +1,20 @@
 # Solandra SVG Documentation for LLMs
 
-This document provides a comprehensive overview of the `solandra-svg` library, designed to be easily understood and utilized by Large Language Models. It includes a description of the library's core concepts, annotated code examples and tutorials.
+Use this setup once per example. The snippets below assume a fresh drawing.
+
+```typescript
+import { Attributes, SolandraSvg, v, type Point2D } from "solandra-svg"
+
+const s = new SolandraSvg(600, 600, 42)
+```
+
+After drawing, read `s.image` for the SVG string or call `s.imageSrc()` for an encoded data URL. Reusing the same seed and sequence of random calls reproduces the drawing. Omit the third constructor argument to choose a random seed.
+
+Coordinates start at the top left and increase rightwards and downwards. The width is always 1 and the height is `s.meta.bottom` (pixel height divided by pixel width). Use `s.meta.center` for the centre. For example, on a 600 × 300 canvas the bottom right is `[1, 0.5]`.
 
 ## Core Concepts
 
 `solandra-svg` is a TypeScript library for declaratively creating SVG graphics. It uses a fluent API, which allows for chaining methods together to build complex SVG structures in an intuitive way. The library is designed to be lightweight and has zero dependencies.
-
-There are four key parts to the library:
 
 ### `SolandraSvg` Class
 
@@ -32,9 +40,7 @@ Drawings are not limited to paths. `s.text(content, at, attributes?)` adds an SV
 
 ### `Transform` Class
 
-Use radians for every geometric angle, including `skewX`, `skewY` and arc rotation. Colour hues in HSL and OKLCH remain in degrees.
-
-The `Transform` class is used to apply transformations to a path, such as rotation, scaling, and skewing. You can create a new `Transform` object using `s.T` and then chain methods like `rotate()`, `scale()`, and `skewX()` to define the transformation.
+Each access to `s.T` starts a fresh transform. Chain methods like `translate()`, `rotate()` and `scale()` and pass the result to `s.A.transform(...)`. Use radians for every geometric angle, including `skewX`, `skewY` and arc rotation. Colour hues in HSL and OKLCH remain in degrees.
 
 ## Code Examples and Tutorials
 
@@ -47,6 +53,7 @@ This example demonstrates how to create a simple drawing with random arcs.
 **Code:**
 
 ```typescript
+const h = 20
 s.times(25, () => {
   s.strokedPath((attr) => attr.fill(s.sample([h - 20, h, h + 20]), 90, 50, 0.2))
     .moveTo(s.randomPoint())
@@ -69,22 +76,21 @@ This example demonstrates how to create a tiled background.
 **Code:**
 
 ```typescript
-s.forTiling({ n: 5, type: "square", margin: 0.1 }, ([x, y], [dX]) => {
+s.forTiling({ n: 5, type: "square", margin: 0.1 }, ([x, y], [dX], center) => {
   const path = s
     .strokedPath((attr) => attr.stroke(355, 10, 10, 0.9).fill(340, 90, 70, 0.2))
-    .moveTo([0.5, 0.5])
+    .moveTo(center)
 
   s.times(10, () => {
-    const pt = s.randomPoint()
-    path.lineTo([x + pt[0] * dX, y + pt[1] * dX])
+    path.lineTo([x + s.random() * dX, y + s.random() * dX])
   })
 })
 ```
 
 **Explanation:**
 
-- `s.forTiling({ n: 5, type: "square", margin: 0.1 }, ...)`: This function creates a 5x5 square grid with a 10% margin between tiles. The provided callback function is executed for each tile in the grid.
-- `([x, y], [dX])`: The callback function receives the coordinates of the tile's top-left corner (`x`, `y`) and the size of the tile (`dX`).
+- Here the square canvas gives a 5 × 5 grid with an outer margin of 10% of the drawing width. On other aspect ratios, square tiling gives `Math.floor(n * s.meta.bottom)` rows, centred vertically.
+- `([x, y], [dX], center)` receives the top-left corner, the width of the square and its centre. A fourth argument gives the zero-based tile index.
 - The rest of the code is similar to the previous example, but it draws lines within each tile instead of arcs.
 
 ### Curves
@@ -94,9 +100,10 @@ This example demonstrates how to draw smooth curves.
 **Code:**
 
 ```typescript
+const { bottom } = s.meta
 s.times(15, () => {
-  let start = [s.random(), bottom]
-  let end = [s.random(), bottom]
+  let start: Point2D = [s.random(), bottom]
+  let end: Point2D = [s.random(), bottom]
   s.strokedPath((attr) => attr.stroke(20, 90, 60, 0.5))
     .moveTo(start)
     .curveTo(end, { curveSize: 3 })

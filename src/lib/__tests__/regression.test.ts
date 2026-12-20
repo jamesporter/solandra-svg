@@ -142,7 +142,7 @@ describe("drawings are stable across changes", () => {
     await expect(draw().image).toMatchFileSnapshot(snapshot(name))
   })
 
-  it.each(sketches)("renders %s as well-formed SVG with visible content", (_, draw) => {
+  it.each(sketches)("renders %s as well-formed SVG containing paths", (_, draw) => {
     const root = parseXml(draw().image)
     expect(root.tag).toBe("svg")
     expect(findAll(root, "path").length).toBeGreaterThan(0)

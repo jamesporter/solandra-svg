@@ -28,3 +28,7 @@ jobs:
       - run: pnpm build:package
 
       - run: pnpm verify:package
+
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - run: pnpm verify:rendering

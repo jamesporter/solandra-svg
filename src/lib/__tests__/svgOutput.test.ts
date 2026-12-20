@@ -1,11 +1,25 @@
 import { describe, expect, it } from "vitest"
 import { SolandraSvg } from "../svg"
 import { Attributes } from "../attributes"
+import { parseXml } from "./helpers/xml"
 
 const square = (s: SolandraSvg) =>
   s.path(new Attributes().fill(0, 100, 50)).rect([0.5, 0.5], 0.5, 0.5)
 
 describe("imageSrc", () => {
+  it("preserves Unicode, literal percent escapes and gradient references", () => {
+    const s = new SolandraSvg(300, 120)
+    s.linearGradient("sky").stop(0, 210, 80, 60).stop(1, 340, 80, 65)
+    s.text("雪 & café #1 + %20", s.meta.center, s.A.fillGradient("sky"))
+
+    const url = new URL(s.imageSrc())
+    expect(url.hash).toBe("")
+    const svg = decodeURIComponent(url.pathname.split(",")[1])
+    const [, text] = parseXml(svg).children
+    expect(text.text).toBe("雪 &amp; café #1 + %20")
+    expect(text.attributes.style).toBe("fill:url(#sky);")
+  })
+
   it("URI-encodes the SVG by default", () => {
     const s = new SolandraSvg(100, 100, 1)
     square(s)
@@ -30,6 +44,29 @@ describe("imageSrc", () => {
 })
 
 describe("groupWithId", () => {
+  it("restores the parent after an error in a nested group", () => {
+    const s = new SolandraSvg(100, 100)
+    const error = new Error("interrupted")
+    s.groupWithId("parent", () => {
+      expect(() =>
+        s.groupWithId("child", () => {
+          s.text("before", [0, 0])
+          throw error
+        }),
+      ).toThrow(error)
+      s.text("after", [0, 0])
+    })
+    s.text("outside", [0, 0])
+
+    const root = parseXml(s.image)
+    expect(root.children.map((el) => el.tag)).toEqual(["g", "text"])
+    const [parent, outside] = root.children
+    expect(outside.text).toBe("outside")
+    expect(parent.children.map((el) => el.tag)).toEqual(["g", "text"])
+    expect(parent.children[0].children[0].text).toBe("before")
+    expect(parent.children[1].text).toBe("after")
+  })
+
   it("wraps its contents in a g element with the given id", () => {
     const s = new SolandraSvg(100, 100, 1)
     s.groupWithId("layer-1", () => {

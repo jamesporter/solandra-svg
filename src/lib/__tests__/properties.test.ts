@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { SolandraSvg } from "../svg"
 import v from "../util/vectors"
 import c from "../util/collectionOps"
 import {
@@ -36,6 +37,40 @@ const pointCloseTo = (actual: Point2D, expected: Point2D, epsilon = 1e-9) => {
   closeTo(actual[0], expected[0], epsilon)
   closeTo(actual[1], expected[1], epsilon)
 }
+
+describe("smoothLine", () => {
+  it.each([false, true])(
+    "has matching tangents at every join (closed: %s)",
+    (closed) => {
+      forAll(
+        (rng) => ({
+          points: c.arrayOf(anInteger(rng, 3, 10), () => aPoint(rng)),
+          tension: aNumber(rng, 0, 2),
+        }),
+        ({ points, tension }) => {
+          const s = new SolandraSvg(100, 100, 1)
+          const curves = s
+            .strokedPath()
+            .smoothLine(points, { closed, tension })
+            .segments.filter((segment) => segment.kind === "bezier")
+          expect(curves).toHaveLength(
+            closed ? points.length : points.length - 1,
+          )
+
+          // At a cubic join the incoming and outgoing derivatives are three
+          // times the adjacent control vectors. Include the seam of a loop.
+          for (let i = closed ? 0 : 1; i < curves.length; i++) {
+            const incoming = curves[(i + curves.length - 1) % curves.length]
+            pointCloseTo(
+              v.subtract(points[i], incoming.control2),
+              v.subtract(curves[i].control1, points[i]),
+            )
+          }
+        },
+      )
+    },
+  )
+})
 
 describe("vector algebra", () => {
   it("subtract undoes add", () => {

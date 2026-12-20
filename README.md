@@ -12,6 +12,10 @@ In a project folder with Node.js installed, run
 npm install solandra-svg
 ```
 
+To try the release candidate once published, use `npm install solandra-svg@1.0.0-rc.1`.
+The package includes TypeScript declarations and supports both ES modules and
+CommonJS. In CommonJS use `const { SolandraSvg } = require("solandra-svg")`.
+
 Save this as `ribbon.mjs` and run `node ribbon.mjs`. Open the resulting `ribbon.svg` in your browser.
 
 ```js
@@ -42,6 +46,35 @@ Points are `[x, y]` pairs. Start at the top left and move right for positive x o
 ![An 800 by 500 canvas runs from 0,0 to 1,0.625 with centre 0.5,0.3125](./examples/coordinates.svg)
 
 Use `s.meta.center` and `s.meta.bottom` to position shapes on any canvas. In the ribbon, `moveTo` sets the starting point. `cubicTo` takes two control points and the endpoint. The control points bend the line without moving its ends.
+
+### Lay out shapes in a grid
+
+This sketch draws six columns and three rows. Each tile picks one of three
+diameters, with the same gradient scaled to fit each circle.
+
+```js
+import { SolandraSvg } from "solandra-svg"
+
+const s = new SolandraSvg(800, 400, 42)
+s.linearGradient("sky", { to: [0, 1] })
+  .stop(0, 200, 85, 65)
+  .stop(1, 255, 75, 35)
+
+s.forTiling({ n: 6, type: "square", margin: 0.04 }, (_, size, center) => {
+  const diameter = size[0] * s.sample([0.5, 0.7, 0.9])
+  s.path(s.A.fillGradient("sky")).ellipse(center, diameter, diameter)
+})
+
+console.log(s.image)
+```
+
+`forTiling` passes the top left, size, centre and zero-based index of each cell
+to the callback. The margin surrounds the grid. The default layout uses
+`n` rows and columns. Square tiling uses `Math.floor(n * s.meta.bottom)` rows.
+
+Gradient coordinates default to fractions of each shape's bounding box.
+Use `units: "userSpaceOnUse"` for a gradient shared across the drawing or
+for a horizontal or vertical line whose bounding box has zero area.
 
 ## Show a drawing on the web
 
@@ -145,7 +178,14 @@ pnpm lint
 pnpm build
 pnpm build:package
 pnpm verify:package
+pnpm exec playwright install --only-shell chromium
+pnpm verify:rendering
 ```
+
+Install Chromium once per Playwright version. On Linux, add `--with-deps`
+if system libraries are missing. To use an existing Chromium instead, set
+`CHROMIUM_EXECUTABLE_PATH` to its executable path. Rebuild the package after
+library changes so the verification scripts exercise the latest code.
 
 `pnpm test` starts vitest in watch mode; `pnpm test:run` runs it once without
 coverage.
@@ -170,6 +210,12 @@ The library's tests live in `src/lib/__tests__` and are layered:
   `.svg` files under `__tests__/__snapshots__`. These can be opened in a
   browser, so a change to what the library draws is a reviewable diff. Update
   them with `pnpm test:run -u` and check the results before committing.
+- **Browser rendering** (`scripts/verify-rendering.mjs`) checks that each
+  SVG snapshot paints visible pixels in headless Chromium. It also decodes
+  data URLs from the built library, checks image dimensions and samples
+  canvas pixels for shapes, gradients, strokes and transparency. The text
+  check measures where glyphs appear so it can run with different fonts.
+  Pixel failures report the coordinates and expected and actual RGBA values.
 
 Coverage of `src/lib` is enforced at 100% (statements, branches, lines and
 functions); anything genuinely unreachable carries a `v8 ignore` comment
@@ -179,11 +225,15 @@ explaining why.
 
 Solandra-SVG applies the core, relevant bits of [Solandra](https://github.com/jamesporter/solandra) to SVG for static renders. It supports HTML-ish concepts (classes, ids), groups and layers, and focuses on generative art and pen-plotting workflows. Output is an SVG string (or data URI) suitable for the browser, a sketchbook preview, or an `.svg` file.
 
-## Publishing
+## Publishing a release candidate
+
+After the checks pass, inspect the generated package. Use the `next` tag
+for the candidate to leave the stable `latest` tag in place.
 
 ```bash
 pnpm build:package  # generates ./package
 pnpm verify:package # smoke-test the built ESM + CJS artifacts
 cd package
-npm publish
+npm pack --dry-run
+npm publish --tag next
 ```

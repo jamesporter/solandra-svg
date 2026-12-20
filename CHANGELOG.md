@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0-rc.1]
+
+### Added
+
+- Chromium checks render the SVG snapshots and verify the built package's
+  output for transforms, layering, gradients, dashed strokes, splines and text.
+  Run `pnpm verify:rendering` after building the package and installing Chromium.
+- Regression tests cover interrupted groups, spline tangents and data URLs
+  containing Unicode and gradient references.
+- The API reference and annotated examples explain layout, transforms and
+  seeded drawings. The README includes instructions for testing the candidate.
+
 ## [0.10.0]
 
 ### Added

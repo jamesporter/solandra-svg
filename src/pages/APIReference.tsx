@@ -7,20 +7,30 @@ export default function APIReference() {
   return (
     <PageLayout>
       <h1>API Reference</h1>
-      <h2>SVG</h2>
-      <p>Create a drawing called <code>s</code> to run the examples below.</p>
+      <h2>SolandraSvg</h2>
+      <p>
+        Create a drawing with a width and height in pixels. The optional third
+        argument seeds the random number generator. Reuse a seed to reproduce a
+        sketch, or omit it for a different result each time.
+      </p>
       <Source
-        code={`import { SolandraSvg } from "solandra-svg"
+        code={`import { SolandraSvg, v, type Point2D } from "solandra-svg"
 
-const s = new SolandraSvg(800, 500, 42)`}
+const s = new SolandraSvg(480, 480, 1)`}
       />
-      <p>Choose how to export your drawing.</p>
+      <p>
+        The origin is the top left. Coordinates increase to the right and down.
+        One unit equals the width of the drawing on both axes. On a 480 × 240
+        canvas, <code>s.meta.bottom</code> is 0.5 and <code>s.meta.center</code>{" "}
+        is [0.5, 0.25].
+      </p>
       <ul className="list-disc list-inside">
         <li>
-          <span className="font-mono">s.image</span> returns an SVG string
+          Read <code>s.image</code> to save SVG markup to a file.
         </li>
         <li>
-          <span className="font-mono">s.imageSrc()</span> returns a data URL
+          Set <code>img.src = s.imageSrc()</code> to display the drawing as an
+          encoded data URL.
         </li>
       </ul>
       <h2>Path</h2>
@@ -255,16 +265,23 @@ s.path(s.A.fillGradient("sky")).rect(s.meta.center, 0.7, 0.5)`}
       </p>
       <h2>Transforms</h2>
       <p>
-        Chain transforms on <code>s.T</code> and apply them with{" "}
-        <code>s.A.transform(s.T.rotate(Math.PI / 4).skewX(Math.PI / 8))</code>.
-        All geometric angles, including skew and arc rotation, use radians.
-        Use <code>transformOrigin</code> to rotate and scale around a point.
+        Each access to <code>s.T</code> starts a fresh transform. All geometric
+        angles, including skew and arc rotation, use radians. Here the
+        rectangle rotates about its own centre at [0, 0] before the group
+        moves it to the drawing centre.
+        Use <code>transformOrigin</code> to rotate and scale around another point.
       </p>
-      <h2>Iteration (across 'canvas')</h2>
+      <Source
+        code={`const transform = s.T.translate(s.meta.center).rotate(Math.PI / 4)
+s.group(s.A.transform(transform), () => {
+  s.strokedPath().rect([0, 0], 0.5, 0.25)
+})`}
+      />
+      <h2>Layout and iteration</h2>
       <p>
-        Solandra SVG offers a number of helpers to iterate over the 'canvas'; so
-        adding a margin, or tiling becomes trivially simple rather than another
-        verbose, repetitive bit of code.
+        The region helpers call <code>callback(topLeft, size, center, index)</code>{" "}
+        for each region. Size is a [width, height] pair. Indices start at zero.
+        A margin insets the whole layout.
       </p>
       <h3>forMargin</h3>
       <Source
@@ -283,6 +300,12 @@ s.path(s.A.fillGradient("sky")).rect(s.meta.center, 0.7, 0.5)`}
         className="bg-zinc-100"
       />
       <h3>forTiling</h3>
+      <p>
+        The default grid has <code>n</code> columns and <code>n</code> rows.
+        With <code>type: "square"</code>, the number of rows is{" "}
+        <code>Math.floor(n * s.meta.bottom)</code>. Cells are visited down
+        each column unless you set <code>order: "rowFirst"</code>.
+      </p>
       <Source
         code={`s.forTiling({ n: 5, type: "square" }, (_, d, c, i) => {
   s.filledPath((a) => a.fill(210 - i * 6, 80, 50)).rect(c, ...d)
@@ -299,6 +322,7 @@ s.path(s.A.fillGradient("sky")).rect(s.meta.center, 0.7, 0.5)`}
         className="bg-zinc-100"
       />
       <h3>forHorizontal</h3>
+      <p>Visit columns from left to right.</p>
       <Source
         code={`s.forHorizontal({ n: 40, margin: 0.1 }, (_, d, c, i) => {
   s.filledPath((a) => a.fill(210, 80 - i, 50)).rect(s.perturb({ at: c }), ...d)
@@ -319,11 +343,25 @@ s.path(s.A.fillGradient("sky")).rect(s.meta.center, 0.7, 0.5)`}
       />
 
       <h3>forVertical</h3>
-      <p>Same as forHorizontal but vertically</p>
+      <p>Visit rows from top to bottom.</p>
       <h3>forGrid</h3>
-      <p>Iterate over a integer grid</p>
+      <p>
+        Visit integer points within inclusive bounds. The callback receives
+        [x, y] and an index. Scale the coordinates to fit the drawing.
+      </p>
       <h3>build</h3>
-      <p>Higher order utility</p>
+      <p>
+        Collect callback results into an array. For example, gather a grid of
+        points to use in a later drawing step.
+      </p>
+      <Source
+        code={`const points = s.build(
+  s.forGrid,
+  { minX: 1, maxX: 4, minY: 1, maxY: 4 },
+  ([x, y]) => [x / 5, y * s.meta.bottom / 5] as Point2D
+)
+points.forEach((at) => s.filledPath().ellipse(at, 0.04, 0.04))`}
+      />
       <h3>aroundCircle</h3>
       <Source
         code={`s.aroundCircle({ n: 40 }, (p, i) => {
@@ -349,14 +387,18 @@ s.path(s.A.fillGradient("sky")).rect(s.meta.center, 0.7, 0.5)`}
         className="bg-zinc-100"
       />
       <h3>range</h3>
-      <p>Simple range utility.</p>
+      <p>
+        Divide the interval from <code>from</code> to <code>to</code> into{" "}
+        <code>n</code> steps. Both endpoints are included by default. Pass{" "}
+        <code>inclusive: false</code> to omit the final value.
+      </p>
+      <Source code={`s.range({ n: 4 }, (x) => console.log(x)) // 0, 0.25, 0.5, 0.75, 1`} />
 
       <h2>(Pseudo)Randomness</h2>
       <p>
-        Quite a lot of the API of SolandraSVG is for pseudo-randomness. The
-        library allows for pseudo-random generation in a bunch of different ways
-        with an internal seed. You can set this when constructing the main
-        object.
+        Each drawing has its own random sequence. Each call advances that
+        sequence, so changing the order of calls changes the sketch even when
+        the seed stays the same.
       </p>
       <h3>withRandomOrder</h3>
       <p>
@@ -823,26 +865,21 @@ s.forHorizontal({ n: hues.length, margin: 0.05 }, (_, d, c, i) => {
         className="bg-zinc-100"
       />
       <h2>Utilities</h2>
-      <p>Various helpers with a concise import</p>
+      <p>
+        Use <code>c</code> for collections and <code>v</code> for points and
+        vectors. This sketch connects consecutive points, then marks each
+        midpoint with a circle.
+      </p>
       <Source
-        code={`import { v, c } from "solandra-svg"
+        code={`import { c, v, SolandraSvg } from "solandra-svg"
 
-c.pairWise(...)
-c.tripleWise(...)
-c.zip2(...)
-c.sum(...)
-c.arrayOf(...)          
-
-v.add(...)
-v.subtract(...)
-v.magnitude(...)
-v.rotate(...)
-v.normalise(...)
-v.scale(...)
-v.polarToCartesian(...)
-v.pointAlong(...)
-v.dot(...)
-v.distance(...)`}
+const s = new SolandraSvg(480, 480, 1)
+const points = c.arrayOf(8, () => s.randomPoint())
+for (const [a, b] of c.pairWise(points)) {
+  s.strokedPath().moveTo(a).lineTo(b)
+  const midpoint = v.scale(v.add(a, b), 0.5)
+  s.filledPath().ellipse(midpoint, 0.03, 0.03)
+}`}
       />
     </PageLayout>
   )
