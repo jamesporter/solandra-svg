@@ -10,15 +10,13 @@ import {
 } from "react"
 import {
   ArrowDown,
-  Check,
-  Copy,
+  ArrowUpRight,
   Download,
   Pause,
   Play,
   RotateCcw,
   Shuffle,
 } from "lucide-react"
-import { toast } from "sonner"
 import { defaults, makePlot, type Settings } from "./art"
 
 import laptop from "./laptop.webp"
@@ -60,33 +58,6 @@ class SceneBoundary extends Component<{
   }
 }
 
-function Install() {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const id = window.setTimeout(() => setCopied(false), 1800)
-    return () => window.clearTimeout(id)
-  }, [copied])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText("npm install solandra-svg")
-      setCopied(true)
-    } catch {
-      toast.error("Select and copy the install command manually.")
-    }
-  }
-  return (
-    <button
-      className="install"
-      aria-label={copied ? "Copied" : "Copy npm install solandra-svg"}
-      onClick={() => void copy()}
-    >
-      <span>$</span> npm install solandra-svg{" "}
-      {copied ? <Check size={16} /> : <Copy size={16} />}
-    </button>
-  )
-}
-
 function Contours() {
   return (
     <svg
@@ -107,12 +78,13 @@ function Contours() {
 }
 
 interface Props {
+  install: ReactNode
   src: string
   settings: Settings
   setSettings: (value: Settings) => void
 }
 
-export function Hero({ src, settings, setSettings }: Props) {
+export function Hero({ install, src, settings, setSettings }: Props) {
   const plot = useMemo(() => makePlot(), [])
   const plotSrc = useMemo(() => plot.drawing.imageSrc(), [plot])
   const stacked = useMedia("(max-width: 700px)")
@@ -186,7 +158,15 @@ export function Hero({ src, settings, setSettings }: Props) {
           <a href="#playground">
             Get started <ArrowDown size={17} />
           </a>
-          <Install />
+          <a
+            className="agent-link"
+            href="https://github.com/jamesporter/solandra-svg/blob/main/llm.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Get AI agent started <ArrowUpRight size={17} />
+          </a>
+          {install}
         </div>
       </div>
       <div className="bench" ref={stage}>

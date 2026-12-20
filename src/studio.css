@@ -140,21 +140,24 @@
   text-wrap: balance;
 }
 .hero-actions,
-.hero-actions > * {
+.hero-actions > a {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
 }
+.hero-actions {
+  flex-wrap: wrap;
+}
 .hero-actions > * {
-  border-radius: 10px;
   height: 48px;
+}
+.hero-actions > a {
+  border-radius: 10px;
   border: 1px solid var(--border);
   transition:
     background-color 0.2s,
     border-color 0.2s;
-}
-.hero-actions > a {
   background: #6543cd;
   color: white;
   font-size: 15px;
@@ -172,21 +175,60 @@
 .hero-actions > a:hover {
   filter: brightness(1.09);
 }
+.hero-actions > a.agent-link {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, var(--background));
+}
+.hero-actions > a.agent-link:hover {
+  background: color-mix(in srgb, var(--ink) 14%, var(--background));
+}
 .install {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  padding: 0 17px;
-  gap: 10px;
+  display: flex;
+  font: 14px var(--font-mono);
   background: color-mix(in srgb, var(--foreground) 4%, var(--background));
-  border-color: color-mix(in srgb, var(--foreground) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+  border-radius: 10px;
+}
+.hero-actions .install {
+  width: 316px;
+}
+#playground .install {
+  height: 44px;
+  margin-bottom: 12px;
+}
+.install button,
+.install label {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+.install button {
+  flex: 1;
+  gap: 10px;
+  white-space: nowrap;
 }
 .install span {
   color: var(--ink);
 }
-.install svg {
-  flex-shrink: 0;
-  margin-left: 8px;
+.install button svg {
+  margin-left: auto;
   color: var(--copy);
+}
+.install label {
+  position: relative;
+  border-left: 1px solid var(--border);
+}
+.install select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.install label:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 .install:hover {
   border-color: var(--ink);
@@ -402,7 +444,6 @@
     display: none;
   }
   .hero-actions {
-    flex-wrap: wrap;
     gap: 10px;
   }
   .hero-actions > * {
@@ -442,17 +483,23 @@
   .hero-actions {
     flex-direction: column;
   }
-  .hero-actions > * {
-    width: 272px;
+  .hero-actions > a,
+  .hero-actions .install {
+    width: min(100%, 292px);
     white-space: nowrap;
   }
   .install {
     font-size: 13px;
+  }
+  .install button {
     padding-inline: 10px;
-    gap: 8px;
+    gap: 7px;
   }
 }
 @media (max-width: 360px) {
+  .install span {
+    display: none;
+  }
   .nav-tools > a {
     display: none;
   }

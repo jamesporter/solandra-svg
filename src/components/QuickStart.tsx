@@ -8,7 +8,7 @@ import rosette from "../../examples/rosette.svg"
 import tiles from "../../examples/tiles.svg"
 import { Slider } from "./ui/slider"
 import Source from "./Source"
-import { SmallCopyText } from "./SmallCopyText"
+import { InstallCommand, readPackageManager } from "./InstallCommand"
 
 const sources = import.meta.glob<string>("../../examples/*.mjs", {
   eager: true,
@@ -140,6 +140,8 @@ document.body.append(image)`
 }
 
 export function QuickStart() {
+  const [manager, setManager] = useState(readPackageManager)
+  const install = <InstallCommand manager={manager} onChange={setManager} />
   const [settings, setSettings] = useState(defaults)
   const { lines, hue, seed } = settings
   const [target, setTarget] = useState<Target>("Browser")
@@ -157,7 +159,12 @@ export function QuickStart() {
 
   return (
     <>
-      <Hero src={src} settings={settings} setSettings={setSettings} />
+      <Hero
+        install={install}
+        src={src}
+        settings={settings}
+        setSettings={setSettings}
+      />
       <section id="playground" aria-labelledby="sketch-heading">
         <div className="studio-content">
           <h2 id="sketch-heading">Sketch playground</h2>
@@ -231,16 +238,7 @@ export function QuickStart() {
                   </button>
                 ))}
               </div>
-              <SmallCopyText text="npm install solandra-svg" />
-              <details className="my-2 text-sm">
-                <summary className="cursor-pointer">
-                  Using pnpm or Yarn?
-                </summary>
-                <div className="mt-2 grid gap-2">
-                  <SmallCopyText text="pnpm add solandra-svg" />
-                  <SmallCopyText text="yarn add solandra-svg" />
-                </div>
-              </details>
+              {install}
               <p>{targets[target].hint}</p>
               <Source
                 code={sourceFor(target, lines, hue, seed)}
