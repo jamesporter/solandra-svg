@@ -91,11 +91,16 @@ check(
 console.log("\nQuick start")
 const examples = join(root, "package/examples")
 const readme = readFileSync(join(root, "package/README.md"), "utf8")
+const agentGuide = readFileSync(join(root, "package/llm.md"), "utf8")
 check(
   "README contains the tested sketch",
   readme.includes(readFileSync(join(examples, "ribbon.mjs"), "utf8").trim()),
 )
 check("npm README links resolve outside GitHub", !readme.includes("](./"))
+check(
+  "AI agent guide contains the tested rosette sketch",
+  agentGuide.includes(readFileSync(join(examples, "rosette.mjs"), "utf8").trim()),
+)
 const output = mkdtempSync(join(tmpdir(), "solandra-sketches-"))
 try {
   for (const name of ["ribbon", "rosette", "tiles", "plot"]) {

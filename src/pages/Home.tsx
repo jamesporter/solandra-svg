@@ -44,17 +44,6 @@ export function Home() {
             <p className="font-semibold">Easy Regular Polygons.</p>
             <PolygonExample />
           </div>
-
-          <div>
-            <p className="font-semibold">Use with AI</p>
-            <p>
-              Add a prompt like{" "}
-              <a href="https://github.com/jamesporter/solandra-svg/blob/main/llm.md">
-                LLM.md
-              </a>{" "}
-              to help generate code for Solandra SVG.
-            </p>
-          </div>
         </div>
 
         <h2>Tiling</h2>
