@@ -14,7 +14,7 @@ import { dirname, join } from "node:path"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, "..")
-const require = createRequire(import.meta.url)
+const require = createRequire(join(root, "package/package.json"))
 
 // The named exports every consumer relies on; if any go missing the build,
 // the entry points, or the `exports` map are broken.
@@ -66,7 +66,7 @@ function assertModule(label, mod) {
 const esm = await import(pathToFileURL(join(root, "package/esm/index.js")).href)
 assertModule("ESM build (package/esm/index.js)", esm)
 
-const cjs = require(join(root, "package/cjs/index.js"))
+const cjs = require("solandra-svg")
 assertModule("CJS build (package/cjs/index.js)", cjs)
 
 // The two builds must present the same public surface.

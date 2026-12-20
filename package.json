@@ -1,7 +1,7 @@
 {
   "name": "solandra-svg",
   "private": true,
-  "version": "0.10.0",
+  "version": "1.0.0-rc.1",
   "type": "module",
   "engines": {
     "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
@@ -18,7 +18,8 @@
     "build:esm": "pnpm tsc -p tsconfig-esm.json",
     "build:cjs": "pnpm tsc -p tsconfig-cjs.json",
     "build:package": "node pre-publish.ts && pnpm build:esm && pnpm build:cjs",
-    "verify:package": "node scripts/verify-package.mjs"
+    "verify:package": "node scripts/verify-package.mjs",
+    "verify:rendering": "node --test scripts/verify-rendering.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -53,6 +54,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",
+    "playwright": "1.66.1",
     "typescript": "7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

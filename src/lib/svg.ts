@@ -239,8 +239,9 @@ ${body}
   /**
    * Creates an SVG `<g>` group with the given attributes.
    *
-   * All paths and groups created within the `contents` callback are nested inside this group.
-   * Groups can be nested arbitrarily.
+   * Paths, text and groups created synchronously in `contents` belong to this group.
+   * If the callback throws, existing children remain and drawing resumes in the
+   * parent once the caller catches the error.
    *
    * @param attributes - The {@link Attributes} for the group element
    * @param contents - A callback in which child elements are added to the group
@@ -541,10 +542,10 @@ ${body}
   }
 
   /**
-   * Divides the drawing area into `n` horizontal strips and iterates over each.
+   * Divides the drawing area into `n` columns and visits them from left to right.
    *
    * @param config - Configuration
-   * @param config.n - Number of horizontal strips
+   * @param config.n - Number of columns
    * @param config.margin - Margin around the area (default `0`)
    * @param callback - Called for each strip with `(topLeft, stripSize, stripCenter, index)`
    */
@@ -554,10 +555,10 @@ ${body}
   ) => this.forStrips(config, "horizontal", callback)
 
   /**
-   * Divides the drawing area into `n` vertical strips and iterates over each.
+   * Divides the drawing area into `n` rows and visits them from top to bottom.
    *
    * @param config - Configuration
-   * @param config.n - Number of vertical strips
+   * @param config.n - Number of rows
    * @param config.margin - Margin around the area (default `0`)
    * @param callback - Called for each strip with `(topLeft, stripSize, stripCenter, index)`
    */
