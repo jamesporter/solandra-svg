@@ -48,7 +48,7 @@ const packageTemplate = {
 
 fs.writeFileSync(
   path.join("package", "package.json"),
-  JSON.stringify(packageTemplate, null, 2)
+  JSON.stringify(packageTemplate, null, 2),
 )
 
 // Mark each build directory with its module type so Node resolves both
@@ -56,13 +56,26 @@ fs.writeFileSync(
 fs.mkdirSync(path.join("package", "esm"))
 fs.writeFileSync(
   path.join("package", "esm", "package.json"),
-  JSON.stringify({ type: "module" }, null, 2)
+  JSON.stringify({ type: "module" }, null, 2),
 )
 fs.mkdirSync(path.join("package", "cjs"))
 fs.writeFileSync(
   path.join("package", "cjs", "package.json"),
-  JSON.stringify({ type: "commonjs" }, null, 2)
+  JSON.stringify({ type: "commonjs" }, null, 2),
 )
 
-fs.copyFileSync("README.md", path.join("package", "README.md"))
+// npm renders the README outside the repository. Link assets to the
+// repository and also ship the originals for offline use.
+const github = "https://github.com/jamesporter/solandra-svg/blob/main/"
+const raw = "https://raw.githubusercontent.com/jamesporter/solandra-svg/main/"
+const readme = fs
+  .readFileSync("README.md", "utf8")
+  .replace(
+    /(!?\[[^\]]*\]\()\.\//g,
+    (_, prefix: string) => prefix + (prefix.startsWith("!") ? raw : github),
+  )
+fs.writeFileSync(path.join("package", "README.md"), readme)
 fs.copyFileSync("LICENSE", path.join("package", "LICENSE"))
+fs.copyFileSync("llm.md", path.join("package", "llm.md"))
+fs.copyFileSync("CHANGELOG.md", path.join("package", "CHANGELOG.md"))
+fs.cpSync("examples", path.join("package", "examples"), { recursive: true })

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="346" viewBox="0 0 720 346" role="img" aria-labelledby="title description">
+  <title id="title">An 800 by 500 Solandra canvas</title>
+  <desc id="description">The top left is zero, zero. X increases to the right and Y increases down. The centre is 0.5, 0.3125 and the bottom right is 1, 0.625.</desc>
+  <rect width="720" height="346" rx="16" fill="#f1f5f9"/>
+  <rect x="156" y="46" width="408" height="255" fill="white" stroke="#94a3b8" stroke-width="2"/>
+  <g fill="none" stroke="#cbd5e1" stroke-dasharray="5 5" stroke-width="2">
+    <path d="M360 46V301M156 173.5H564"/>
+  </g>
+  <g stroke="#0369a1" stroke-width="3" fill="none" stroke-linejoin="round">
+    <path d="M156 301V46H564M552 38L564 46L552 54M148 289L156 301L164 289"/>
+  </g>
+  <g fill="#0369a1">
+    <circle cx="156" cy="46" r="6"/>
+    <circle cx="564" cy="301" r="6"/>
+  </g>
+  <circle cx="360" cy="173.5" r="7" fill="#be185d"/>
+  <g font-family="system-ui, sans-serif" font-size="20" font-weight="600" fill="#0c4a6e">
+    <text x="137" y="53" text-anchor="end">[0, 0]</text>
+    <text x="360" y="30" text-anchor="middle">x · 800 px</text>
+    <text x="137" y="180" text-anchor="end">y · 500 px</text>
+    <text x="583" y="53">[1, 0]</text>
+    <text x="583" y="308">[1, 0.625]</text>
+    <text x="137" y="308" text-anchor="end">[0, 0.625]</text>
+    <text x="360" y="148" text-anchor="middle" fill="#be185d">[0.5, 0.3125]</text>
+  </g>
+</svg>

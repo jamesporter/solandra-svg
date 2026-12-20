@@ -1,24 +1,98 @@
-# solandra-svg
+# Solandra SVG
 
-Solandra is a declarative, fluent, concise, type-safe SVG drawing library.
+Draw generative art in JavaScript or TypeScript. Solandra builds SVG paths, text and gradients with **zero runtime dependencies**. Use the same drawing code in a browser or in Node.js.
 
-You can use it to create dynamic or static generative graphics for use on the web or via other JavaScript runtimes.
+[Try the live sketch](https://solandra-svg.netlify.app/) · [API reference](https://solandra-svg.netlify.app/api) · [npm](https://www.npmjs.com/package/solandra-svg)
 
-- [Try out](https://codesandbox.io/s/simple-solandra-svg-demo-obinl)
-- [Site](https://solandra-svg.netlify.app/)
-- [Install](https://www.npmjs.com/package/solandra-svg)
+## Make your first SVG
 
-## Example
+In a project folder with Node.js installed, run
 
-```typescript
-s.times(25, () => {
-  s.strokedPath((attr) => attr.fill(20, 90, 50, 0.2))
-    .moveTo(s.randomPoint())
-    .arcTo(s.randomPoint())
-})
+```sh
+npm install solandra-svg
 ```
 
-![Sample](./sample.svg)
+Save this as `ribbon.mjs` and run `node ribbon.mjs`. Open the resulting `ribbon.svg` in your browser.
+
+```js
+import { writeFileSync } from "node:fs"
+import { SolandraSvg } from "solandra-svg"
+
+const s = new SolandraSvg(800, 500, 42)
+s.times(40, (i) => {
+  const t = i / 40
+  const y = 0.1 + 0.425 * t
+  const bend = 0.85 - t + s.random() * 0.08
+  s.strokedPath(a => a.stroke(195 + 150 * t, 80, 48))
+    .moveTo([0.06, y])
+    .cubicTo([0.38, bend], [0.62, 0.625 - bend], [0.94, y])
+})
+
+writeFileSync("ribbon.svg", s.image)
+```
+
+![Forty coloured curves cross to form a ribbon](./examples/ribbon.svg)
+
+Try changing **42** to **43** and run the script again. The third argument is a seed. It sets the sequence returned by `s.random()`, so changing it shifts the curves. To reproduce a drawing, keep the same seed, dimensions, library version and order of random calls. Leave the seed out for a new variation each time.
+
+## Where do points go?
+
+Points are `[x, y]` pairs. Start at the top left and move right for positive x or down for positive y. The drawing is always **one unit wide**. Its height is the pixel height divided by the pixel width. On an 800 × 500 canvas, a distance of `0.1` is 80 pixels on either axis.
+
+![An 800 by 500 canvas runs from 0,0 to 1,0.625 with centre 0.5,0.3125](./examples/coordinates.svg)
+
+Use `s.meta.center` and `s.meta.bottom` to position shapes on any canvas. In the ribbon, `moveTo` sets the starting point. `cubicTo` takes two control points and the endpoint. The control points bend the line without moving its ends.
+
+## Show a drawing on the web
+
+### Browser
+
+Paste this into the entry file of a project using Vite or another JavaScript bundler. The `imageSrc()` method produces a data URL for an image element. Use `s.image` when you need the SVG markup itself.
+
+```js
+import { SolandraSvg } from "solandra-svg"
+
+const s = new SolandraSvg(480, 300, 42)
+s.strokedPath().regularPolygon(s.meta.center, 6, 0.25)
+
+const image = new Image()
+image.alt = "A hexagon"
+image.src = s.imageSrc()
+document.body.append(image)
+```
+
+### React
+
+Save this component as `Dots.jsx` and render `<Dots seed={7} />`. A fresh drawing with a fixed seed gives the same result on each render.
+
+```jsx
+import { SolandraSvg } from "solandra-svg"
+
+export default function Dots({ seed = 42 }) {
+  const s = new SolandraSvg(480, 300, seed)
+  s.times(30, () => {
+    s.path(s.A.fill(210, 80, 50, 0.5)).ellipse(s.randomPoint(), 0.08, 0.08)
+  })
+  return <img src={s.imageSrc()} alt="A scatter of blue dots" />
+}
+```
+
+## Sketch gallery
+
+Each link opens a complete Node.js example. Copy it into the named file and run it in the folder where you installed Solandra.
+
+| Rotated ellipses | Seeded tiles | Single-pen plot |
+| --- | --- | --- |
+| ![Gold rosette](./examples/rosette.svg) | ![Colourful quarter circles](./examples/tiles.svg) | ![Nested squares](./examples/plot.svg) |
+| [rosette.mjs](./examples/rosette.mjs) | [tiles.mjs](./examples/tiles.mjs) | [plot.mjs](./examples/plot.mjs) |
+
+### Draw with a pen plotter
+
+1. Run `node plot.mjs` and import `plot.svg` into your plotter software.
+2. Lock the aspect ratio and set the width to 150 mm. The outer square sits 15 mm inside the canvas on each side.
+3. Preview the pen travel and check that the page fits your machine. Test with one pen before adding layers.
+
+The example uses `strokedPath()` for unfilled outlines. A pen follows each path once regardless of the displayed stroke width. To organise multiple colours, put each pen's paths inside a separate `s.groupWithId("pen-1", () => { ... })`.
 
 ## Angles and inputs
 
@@ -47,33 +121,30 @@ Text and attributes replace invalid XML characters with U+FFFD.
 - `poisson` accepts rates from 0 through 1,000,000. Its running time grows
   with the rate.
 
-## For LLMs
+## More resources
 
-This repo contains a `llm.md` file that can be used to provide context to a Large Language Model. It contains a markdown description of solandra-svg along with annotated code examples and a tutorial based on examples within/used by `src/pages`.
+- [Annotated examples for LLMs](./llm.md)
+- [Release history and migration notes](./CHANGELOG.md)
+- [Source on GitHub](https://github.com/jamesporter/solandra-svg)
 
-[LLM Documentation](./llm.md)
+## Develop the library and site
 
-## Updates
+Use Node 26 (see `.nvmrc`) and the pnpm version in `package.json`. These tools are only needed for working on the repository.
 
-See [CHANGELOG.md](./CHANGELOG.md) for the full release history.
-
-## To develop or run locally
-
-First, run the development server:
-
-```bash
-pnpm i
+```sh
+pnpm install --frozen-lockfile
 pnpm start
 ```
 
-Should open browser.
+Run the release checks locally with
 
-To run the checks used in CI:
-
-```bash
-pnpm test:coverage   # unit tests with coverage thresholds
-pnpm lint            # type-aware linting
-pnpm verify:package  # build and smoke-test the publishable package
+```sh
+pnpm audit
+pnpm test:coverage
+pnpm lint
+pnpm build
+pnpm build:package
+pnpm verify:package
 ```
 
 `pnpm test` starts vitest in watch mode; `pnpm test:run` runs it once without

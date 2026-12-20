@@ -8,19 +8,19 @@ export default function APIReference() {
     <PageLayout>
       <h1>API Reference</h1>
       <h2>SVG</h2>
-      <p>The starting point; create an instance of this class.</p>
+      <p>Create a drawing called <code>s</code> to run the examples below.</p>
       <Source
         code={`import { SolandraSvg } from "solandra-svg"
 
-const svg = new SolandraSvg(width, height, 1)`}
+const s = new SolandraSvg(800, 500, 42)`}
       />
-      <p>Do some drawing (see below), then export with</p>
+      <p>Choose how to export your drawing.</p>
       <ul className="list-disc list-inside">
         <li>
-          <span className="font-mono">image</span>: a SVG string
+          <span className="font-mono">s.image</span> returns an SVG string
         </li>
         <li>
-          <span className="font-mono">imageSrc</span>: a data URL
+          <span className="font-mono">s.imageSrc()</span> returns a data URL
         </li>
       </ul>
       <h2>Path</h2>

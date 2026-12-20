@@ -1,20 +1,15 @@
 import { OkLCHExample, PolygonExample } from "@/components/examples"
 import { FooterLayout } from "@/components/FooterLayout"
 import { PageLayout } from "@/components/PageLayout"
-import { SmallCopyText } from "@/components/SmallCopyText"
+import { QuickStart } from "@/components/QuickStart"
 import Source from "@/components/Source"
 import { SVGSketch } from "@/components/SVGSketch"
 import { useIsDark } from "@/hooks/useIsDark"
 
-import { Slider } from "@/components/ui/slider"
 import { Attributes, Point2D, v } from "@/lib"
-import { ChevronsLeftRight, Play, Sparkles } from "lucide-react"
-import { useState } from "react"
 import { Link } from "react-router"
 
 export function Home() {
-  const [n, setN] = useState(25)
-  const [h, setH] = useState(20)
   const dark = useIsDark()
 
   // Sketches are drawn into an image, so CSS can't restyle them for dark mode.
@@ -25,179 +20,21 @@ export function Home() {
   return (
     <>
       <PageLayout>
-        <div className="flex flex-col lg:flex-row gap-8 justify-center">
-          <SVGSketch
-            width={480}
-            height={480}
-            sketch={(s) => {
-              s.times(n, () => {
-                s.strokedPath((attr) =>
-                  attr
-                    .stroke(0, 0, ink)
-                    .fill(
-                      s.sample([h - 20, h, h + 20]),
-                      90,
-                      dark ? 65 : 50,
-                      0.2
-                    )
-                )
-                  .moveTo(s.randomPoint())
-                  .arcTo(s.randomPoint())
-              })
-            }}
-          />
-
-          <div className="flex lg:justify-center flex-col">
-            <Source
-              code={`s.times(${n}, () => {
-  s.strokedPath((attr) =>
-    attr.stroke(0, 0, ${ink}).fill(
-      s.sample([${h - 20}, ${h}, ${h + 20}]), 90, ${dark ? 65 : 50}, 0.2)
-  )
-    .moveTo(s.randomPoint())
-    .arcTo(s.randomPoint())
-})`}
-            />
-
-            <div className="flex flex-col gap-8">
-              <Slider
-                value={[n]}
-                onValueChange={(v) => {
-                  const newN = v[0]
-                  setN(newN)
-                }}
-                min={1}
-                max={100}
-                step={1}
-              />
-
-              <Slider
-                value={[h]}
-                onValueChange={(v) => {
-                  const newH = v[0]
-                  setH(newH)
-                }}
-                min={1}
-                max={100}
-                step={1}
-              />
-            </div>
-          </div>
-        </div>
-
-        <h1 className="pt-12">Solandra-SVG</h1>
-
+        <QuickStart />
+        <h2>Keep exploring</h2>
         <p>
-          A little, zero dependency, library for drawing in SVG, with a fluent
-          TypeScript (many things use chained methods). This style is a little
-          unconventional but has some interesting benefits with fewer imports or
-          things you have to remember.
+          Open the <Link to="/api">API reference</Link> or try a sketch in{" "}
+          <a href="https://codesandbox.io/s/simple-solandra-svg-demo-obinl">CodeSandbox</a>.
+          For more pen plots, browse my AxiDraw collections{" "}
+          <Link to="/one">one</Link>, <Link to="/two">two</Link>,{" "}
+          <Link to="/three">three</Link> and <Link to="/four">four</Link>.
+        </p>
+        <p>
+          The examples below start with a drawing called <code>s</code>.
+          Create a path with <code>s.path()</code>, set its style with <code>s.A</code>
+          {" "}and apply transforms with <code>s.T</code>.
         </p>
 
-        <p>There are four key parts</p>
-
-        <h3>SolandraSvg class</h3>
-
-        <p>
-          This is the main class. It is the thing that creates SVGs, but it also
-          offers many convenient functions and handles pseudo-randomness. In
-          most examples an instance of this is accessed via{" "}
-          <span className="font-mono text-sky-700 dark:text-sky-300">s</span>.
-        </p>
-
-        <h3>Path class</h3>
-
-        <p>
-          The main thing that allows you to assemble drawings. Get started with{" "}
-          <span className="font-mono text-sky-700 dark:text-sky-300">
-            s.path
-          </span>{" "}
-          or another more specific call.
-        </p>
-
-        <h3>Attributes class and Transform class</h3>
-
-        <p>
-          These set up things like strokes and fills and transforms. You can
-          create a new instance of each with{" "}
-          <span className="font-mono text-sky-700 dark:text-sky-300">s.T</span>{" "}
-          or{" "}
-          <span className="font-mono text-sky-700 dark:text-sky-300">s.A</span>{" "}
-          and start using chained calls to configure.
-        </p>
-
-        <h2>Why this library?</h2>
-
-        <p>Because you want to create SVGs with TypeScript.</p>
-
-        <p>
-          I initially made this to create things with an AxiDraw plotter.{" "}
-          <Link to="/one">
-            <a>My first generated drawings for a 2D plotter</a>
-          </Link>
-          . And my{" "}
-          <Link to="/two">
-            <a>Second collection</a>
-          </Link>
-          . And a{" "}
-          <Link to="/three">
-            <a>Third collection</a>
-          </Link>
-          . And a{" "}
-          <Link to="/four">
-            <a>Fourth collection</a>
-          </Link>
-          . I've been using it more recently for creating cut and fold
-          sculptures/pop ups with a Cricut machine.
-        </p>
-
-        <h2>Try it</h2>
-
-        <div className="flex flex-col md:flex-row gap-4 ">
-          <div className="bg-sky-100 dark:bg-sky-950 rounded p-4 flex-[1.2]">
-            <a
-              className="mb-4 flex flex-row gap-2 items-center"
-              href="https://codesandbox.io/s/simple-solandra-svg-demo-obinl"
-            >
-              <Play /> Try out
-            </a>
-
-            <p>A ready to play with CodeSandbox.</p>
-          </div>
-
-          <div className="bg-sky-100 dark:bg-sky-950 rounded p-4 flex-[1.2]">
-            <a
-              className="mb-4 flex flex-row gap-2 items-center"
-              href="https://github.com/jamesporter/solandra-svg"
-            >
-              <ChevronsLeftRight />
-              GitHub
-            </a>
-            <p>Full source code for the library and this site</p>
-          </div>
-
-          <div className="bg-sky-100 dark:bg-sky-950 rounded p-4 flex-[2]">
-            <a
-              className="mb-4 flex flex-row gap-2 items-center"
-              href="https://www.npmjs.com/package/solandra-svg"
-            >
-              <Sparkles />
-              Install
-            </a>
-
-            <div className="flex flex-col gap-2">
-              <SmallCopyText text="npm install solandra-svg" />
-              <SmallCopyText text="pnpm add solandra-svg" />
-              <SmallCopyText text="yarn add solandra-svg" />
-            </div>
-          </div>
-        </div>
-
-        <h1>Solandra SVG API Highlights</h1>
-
-        <p>Here are a few highlights from the Solandra SVG API.</p>
-
-        <h2>New</h2>
         <div className="flex flex-col md:flex-row md:flex-wrap gap-4 justify-between">
           <div className="">
             <p className="font-semibold">Support for OkLCH colours.</p>
@@ -597,7 +434,7 @@ function SeeSource() {
       Solandra SVG is made by{" "}
       <a href="https://www.amimetic.co.uk">James Porter</a>. The full code for
       all these examples is{" "}
-      <a href="https://github.com/jamesporter/solandra-svg/blob/master/src/pages/Home.tsx">
+      <a href="https://github.com/jamesporter/solandra-svg/blob/main/src/pages/Home.tsx">
         available on GitHub
       </a>
       .
