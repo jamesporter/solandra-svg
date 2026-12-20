@@ -31,7 +31,7 @@ export function SVGSketch({
       src={svg.imageSrc(false)}
       style={{
         width,
-        height,
+        height: "auto",
         maxWidth: "90%",
         display: "block",
         margin: "20px auto",

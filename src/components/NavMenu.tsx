@@ -5,173 +5,124 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
-import { cn } from "@/lib/utils"
+import { ArrowUpRight, Menu } from "lucide-react"
 import { ThemeSwitcher } from "./ThemeSwitcher"
-import { forwardRef } from "react"
 import { Link } from "react-router"
 
-const examples: {
-  title: string
-  to: string
-  description: string
-  new?: boolean
-}[] = [
-  {
-    to: "/cut-and-fold",
-    title: "Cut and Fold",
-    description: "Building cut and fold designs",
-    new: true,
-  },
-  {
-    to: "/favicon",
-    title: "Favicon",
-    description: "A favicon for Solandra-SVG",
-    new: true,
-  },
-  {
-    to: "/one",
-    title: "First Set for Plotter",
-    description: "First set of prints for the plotter",
-  },
-  {
-    to: "/two",
-    title: "Second Set for Plotter",
-    description: "Second set of prints for the plotter",
-  },
-  {
-    to: "/three",
-    title: "Third Set for Plotter",
-    description: "Third set of prints for the plotter",
-  },
-  {
-    to: "/four",
-    title: "Multi coloured plots",
-    description: "Plots designed to use more than one colour",
-  },
-  {
-    to: "/card",
-    title: "Card",
-    description: "Seasonal card example",
-  },
+const examples = [
+  ["/#gallery", "Starter sketches"],
+  ["/cut-and-fold", "Cut and fold"],
+  ["/favicon", "Favicon design"],
+  ["/card", "Seasonal card"],
+  ["/one", "Plotter series I"],
+  ["/two", "Plotter series II"],
+  ["/three", "Plotter series III"],
+  ["/four", "Multicolour plots"],
 ]
 
-export function NavMenu() {
+function Brand() {
   return (
-    <div className="px-1.5 py-3 sm:p-4 flex flex-row items-center justify-between gap-2 sm:gap-4 bg-gradient-to-r from-sky-300 via-amber-300 to-rose-300 dark:from-sky-950 dark:via-amber-950 dark:to-rose-950">
-      <NavigationMenu>
-        <NavigationMenuList>
-          <li className="hidden sm:block">
-            <Link to="/" className="font-semibold mr-4 text-lg lg:text-xl">
-              <span className="text-sky-800 dark:text-sky-200">
-                Solandra-SVG
-              </span>
-            </Link>
-          </li>
-          <NavigationMenuItem>
-            <NavigationMenuLink
-              asChild
-              className={cn(navigationMenuTriggerStyle(), "max-sm:px-2")}
-            >
-              <Link to="/">
-                <span className="hidden sm:inline">Introduction</span>
-                <span className="sm:hidden">Home</span>
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-          <NavigationMenuItem>
-            <NavigationMenuLink
-              asChild
-              className={cn(navigationMenuTriggerStyle(), "max-sm:px-2")}
-            >
-              <Link to="/api">
-                <span className="hidden sm:inline">API Reference</span>
-                <span className="sm:hidden">API</span>
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-          <NavigationMenuItem>
-            <NavigationMenuTrigger className="max-sm:px-2">
-              Examples
-            </NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul className="grid w-[min(400px,85vw)] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
-                {examples.map((item) => (
-                  <ListItem
-                    key={item.title}
-                    title={item.title}
-                    to={item.to}
-                    isNew={item.new}
-                  >
-                    {item.description}
-                  </ListItem>
-                ))}
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-          <NavigationMenuItem className="hidden md:block">
-            <NavigationMenuLink
-              href="https://github.com/jamesporter/solandra-svg"
-              target="_blank"
-              className={cn(navigationMenuTriggerStyle(), "max-sm:px-2")}
-            >
-              GitHub
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      </NavigationMenu>
-
-      <ThemeSwitcher />
-    </div>
+    <Link to="/" className="brand">
+      <svg
+        viewBox="0 0 40 40"
+        width="36"
+        height="36"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        aria-hidden="true"
+      >
+        {Array.from({ length: 10 }, (_, i) => (
+          <ellipse
+            key={i}
+            cx="20"
+            cy="20"
+            rx="8"
+            ry="19"
+            transform={`rotate(${i * 18} 20 20)`}
+          />
+        ))}
+      </svg>
+      Solandra<span>SVG</span>
+    </Link>
   )
 }
 
-const ListItem = forwardRef(
-  (
-    {
-      className,
-      title,
-      to,
-      children,
-      isNew,
-      ...props
-    }: {
-      className?: string
-      title: string
-      children: string
-      to: string
-      isNew?: boolean
-    },
-    ref,
-  ) => {
-    return (
-      <li>
-        <NavigationMenuLink asChild>
-          <Link
-            ref={ref as any}
-            to={to}
-            className={cn(
-              "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground relative",
-              className,
-            )}
-            {...props}
+export function NavMenu() {
+  return (
+    <header className="site-header">
+      <div className="navbar">
+        <Brand />
+        <NavigationMenu className="links">
+          <NavigationMenuList>
+            <NavigationMenuItem className="wide-link">
+              <NavigationMenuLink asChild>
+                <a href="/#playground">Get started</a>
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>
+                <span className="wide-link">Examples</span>
+                <span className="narrow-link">
+                  <Menu aria-label="Menu" size={21} />
+                </span>
+              </NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <ul className="grid grid-cols-2 w-[min(390px,85vw)] p-2">
+                  <li className="narrow-link">
+                    <NavigationMenuLink asChild>
+                      <a href="/#playground">Get started</a>
+                    </NavigationMenuLink>
+                  </li>
+                  <li className="narrow-link">
+                    <NavigationMenuLink asChild>
+                      <Link to="/api">API reference</Link>
+                    </NavigationMenuLink>
+                  </li>
+                  {examples.map(([to, title]) => (
+                    <li key={to}>
+                      <NavigationMenuLink asChild>
+                        {to.startsWith("/#") ? (
+                          <a href={to}>{title}</a>
+                        ) : (
+                          <Link to={to}>{title}</Link>
+                        )}
+                      </NavigationMenuLink>
+                    </li>
+                  ))}
+                </ul>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem className="wide-link">
+              <NavigationMenuLink asChild>
+                <Link to="/api">API reference</Link>
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
+        <div className="nav-tools">
+          <a
+            href="https://github.com/jamesporter/solandra-svg"
+            aria-label="GitHub"
+            target="_blank"
+            rel="noreferrer"
           >
-            <div className="text-sm font-medium leading-none text-sky-700 dark:text-sky-300">
-              {title}
-              {isNew && (
-                <div className="absolute top-2 right-2 bg-sky-600 text-sky-50 dark:bg-sky-500 dark:text-sky-950 py-1 px-2 rounded-full">
-                  New
-                </div>
-              )}
-            </div>
-            <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-              {children}
-            </p>
-          </Link>
-        </NavigationMenuLink>
-      </li>
-    )
-  },
-)
-ListItem.displayName = "ListItem"
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              width="19"
+              height="19"
+              aria-hidden="true"
+            >
+              <path d="M12 .3a12 12 0 0 0-3.79 23.38c.6.1.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.76-1.34-1.76-1.1-.75.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18a4.63 4.63 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.49 5.93.43.37.82 1.11.82 2.24v3.28c0 .32.22.69.83.57A12 12 0 0 0 12 .3Z" />
+            </svg>
+            <span className="wide-link">GitHub</span>
+            <ArrowUpRight className="wide-link" size={14} />
+          </a>
+          <ThemeSwitcher />
+        </div>
+      </div>
+    </header>
+  )
+}
