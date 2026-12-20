@@ -1,7 +1,7 @@
 import { Canvas, useThree } from "@react-three/fiber"
 import { useLayoutEffect, useRef } from "react"
 import type { Group } from "three"
-import { scrollPose } from "./scrollPose"
+import { maxTurn, scrollPose } from "./scrollPose"
 import { Laptop } from "./Laptop"
 import { Plotter, type PlotterProps } from "./Plotter"
 
@@ -42,7 +42,9 @@ function Workbench({
       laptop.current.rotation.set(0.34, 0.32 - screen.turn, 0)
       laptop.current.position.y = -1.37 * screen.scale
       laptop.current.scale.setScalar(screen.scale)
-      plotter.current.rotation.set(0.72, -0.345 + paper.turn, 0)
+
+      // Look down on the bed and square up its rails at peak zoom.
+      plotter.current.rotation.set(0.91, paper.turn - maxTurn, 0)
       plotter.current.position.y = -0.12 * paper.scale
       plotter.current.scale.setScalar(paper.scale)
       invalidate()
