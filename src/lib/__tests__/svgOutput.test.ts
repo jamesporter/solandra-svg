@@ -29,36 +29,6 @@ describe("imageSrc", () => {
   })
 })
 
-describe("UNSTABLE_imageInkscapeReady", () => {
-  it("renders the same body as image, with mm dimensions", () => {
-    const s = new SolandraSvg(210, 297, 1)
-    square(s)
-
-    expect(s.UNSTABLE_imageInkscapeReady).toContain(`width="210mm"`)
-    expect(s.UNSTABLE_imageInkscapeReady).toContain(`height="297mm"`)
-    expect(s.image).toContain(`width="210"`)
-
-    // Only the width/height attributes differ between the two renderings.
-    expect(s.UNSTABLE_imageInkscapeReady.replace(/(\d)mm"/g, '$1"')).toBe(
-      s.image,
-    )
-  })
-
-  it("has a data URI variant matching the encode flag", () => {
-    const s = new SolandraSvg(210, 297, 1)
-    square(s)
-
-    const encoded = s.UNSTABLE_imageSrcInkscapeReady()
-    expect(
-      decodeURIComponent(encoded.slice("data:image/svg+xml;utf8,".length)),
-    ).toBe(s.UNSTABLE_imageInkscapeReady)
-
-    const raw = s.UNSTABLE_imageSrcInkscapeReady(false)
-    expect(raw).not.toContain("#")
-    expect(raw).toContain("mm")
-  })
-})
-
 describe("groupWithId", () => {
   it("wraps its contents in a g element with the given id", () => {
     const s = new SolandraSvg(100, 100, 1)

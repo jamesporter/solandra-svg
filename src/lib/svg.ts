@@ -2,6 +2,15 @@ import { Point2D, Vector2D } from "./util/types.js"
 import { Path } from "./path.js"
 import { Attributes } from "./attributes.js"
 import { indent } from "./util/internalUtil.js"
+import {
+  checkPoint,
+  count,
+  finite,
+  integer,
+  nonNegative,
+  positive,
+  unitInterval,
+} from "./util/validation.js"
 import { RNG } from "./rng.js"
 import { Transform } from "./transforms.js"
 import { Text } from "./text.js"
@@ -102,6 +111,15 @@ export type RegionCallback = (
   i: number,
 ) => void
 
+/** Check the full range before consuming a random draw. */
+function integerRangeSize(from: number, to: number, inclusive: boolean): number {
+  integer(from, "from")
+  integer(to, "to")
+  const size = to - from + (inclusive ? 1 : 0)
+  integer(size, "integer range size")
+  return positive(size, "integer range size")
+}
+
 /**
  * Visits every `(i, j)` cell of an `nX` by `nY` grid in the requested order.
  *
@@ -117,6 +135,7 @@ function forEachCell(
   order: "columnFirst" | "rowFirst",
   visit: (i: number, j: number) => void,
 ) {
+  count(nX * nY)
   if (order === "columnFirst") {
     for (let i = 0; i < nX; i++) {
       for (let j = 0; j < nY; j++) {
@@ -178,18 +197,16 @@ export class SolandraSvg {
     readonly height: number,
     seed?: number,
   ) {
-    this.aspectRatio = width / height
+    positive(width, "width")
+    positive(height, "height")
+    if (seed !== undefined) finite(seed, "seed")
+    this.aspectRatio = positive(width / height, "aspect ratio")
+    positive(1 / this.aspectRatio, "viewBox height")
     this.rng = new RNG(seed)
   }
 
-  /**
-   * Renders the drawing as SVG markup, with the given unit suffix on the
-   * `width`/`height` attributes.
-   *
-   * @param unit - The CSS unit appended to the pixel dimensions (e.g. `""` or `"mm"`)
-   * @internal
-   */
-  private render(unit: string): string {
+  /** Generates SVG markup with a normalised viewBox. */
+  get image(): string {
     const defs =
       this.definitions.length > 0
         ? [
@@ -204,18 +221,9 @@ export class SolandraSvg {
     ].join("\n")
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 ${
       1 / this.aspectRatio
-    }" width="${this.width}${unit}" height="${this.height}${unit}">
+    }" width="${this.width}" height="${this.height}">
 ${body}
 </svg>`
-  }
-
-  /**
-   * Generates the complete SVG markup string for the drawing.
-   *
-   * The viewBox is normalised to `"0 0 1 {1/aspectRatio}"`.
-   */
-  get image(): string {
-    return this.render("")
   }
 
   /**
@@ -226,26 +234,6 @@ ${body}
    */
   imageSrc(encode: boolean = true): string {
     return toDataUri(this.image, encode)
-  }
-
-  /**
-   * Generates SVG markup with millimetre dimensions, suitable for Inkscape import.
-   *
-   * @remarks This API is unstable and may change.
-   */
-  get UNSTABLE_imageInkscapeReady(): string {
-    return this.render("mm")
-  }
-
-  /**
-   * Generates a data URI for the Inkscape-ready SVG image.
-   *
-   * @param encode - If `true` (default), URI-encodes the SVG; otherwise only escapes `#` characters
-   * @returns A `data:image/svg+xml` URI string
-   * @remarks This API is unstable and may change.
-   */
-  UNSTABLE_imageSrcInkscapeReady(encode: boolean = true): string {
-    return toDataUri(this.UNSTABLE_imageInkscapeReady, encode)
   }
 
   /**
@@ -262,8 +250,11 @@ ${body}
     const newGroup = new Group(attributes)
     this.currentElements.push(newGroup)
     this.currentGroup = newGroup
-    contents()
-    this.currentGroup = parent
+    try {
+      contents()
+    } finally {
+      this.currentGroup = parent
+    }
   }
 
   /**
@@ -527,7 +518,9 @@ ${body}
       margin = 0,
       order = "columnFirst",
     } = config
+    this.checkLayout(n, margin)
     const nY = type === "square" ? Math.floor(n * (1 / this.aspectRatio)) : n
+    if (nY === 0) return
     const deltaX = (1 - margin * 2) / n
 
     const hY =
@@ -573,6 +566,13 @@ ${body}
     callback: RegionCallback,
   ) => this.forStrips(config, "vertical", callback)
 
+  private checkLayout(n: number, margin: number) {
+    count(n)
+    if (nonNegative(margin, "margin") * 2 > Math.min(1, 1 / this.aspectRatio)) {
+      throw new RangeError("margin exceeds the drawing bounds")
+    }
+  }
+
   /**
    * Divides the drawing area into `n` strips along one axis and iterates over each.
    *
@@ -586,6 +586,8 @@ ${body}
     direction: "horizontal" | "vertical",
     callback: RegionCallback,
   ) {
+    this.checkLayout(n, margin)
+    if (n === 0) return
     const horizontal = direction === "horizontal"
     const width = 1 - 2 * margin
     const height = 1 / this.aspectRatio - 2 * margin
@@ -623,6 +625,11 @@ ${body}
     let k = 0
     const { minX, maxX, minY, maxY, order = "columnFirst" } = config
 
+    integer(minX, "minX")
+    integer(maxX, "maxX")
+    integer(minY, "minY")
+    integer(maxY, "maxY")
+    if (maxX < minX || maxY < minY) return
     forEachCell(maxX - minX + 1, maxY - minY + 1, order, (i, j) => {
       callback([minX + i, minY + j], k)
       k++
@@ -681,6 +688,7 @@ ${body}
    * @param callback - The callback to conditionally execute
    */
   doProportion(p: number, callback: () => void) {
+    unitInterval(p, "probability")
     if (this.rng.number() < p) {
       callback()
     }
@@ -693,6 +701,7 @@ ${body}
    * @param callback - Called with the index `0` through `n-1`
    */
   times(n: number, callback: (n: number) => void) {
+    count(n)
     for (let i = 0; i < n; i++) {
       callback(i)
     }
@@ -705,6 +714,7 @@ ${body}
    * @param callback - Called with values from `n` down to `1`
    */
   downFrom(n: number, callback: (n: number) => void) {
+    count(n)
     for (let i = n; i > 0; i--) {
       callback(i)
     }
@@ -728,6 +738,10 @@ ${body}
     callback: (point: Point2D, i: number) => void,
   ) => {
     const { n, at: [cX, cY] = [0.5, 0.5 / this.aspectRatio], r = 0.25 } = config
+    count(n)
+    checkPoint([cX, cY])
+    nonNegative(r, "radius")
+    if (n === 0) return
     const da = (Math.PI * 2) / n
 
     let a = -Math.PI * 0.5
@@ -742,11 +756,12 @@ ${body}
    *
    * @param cases - An array of `[weight, callback]` pairs
    * @returns The return value of the selected callback
-   * @throws If the total weight is not positive
+   * @throws RangeError for negative weights or a non-finite or non-positive total
    */
   proportionately<T>(cases: [number, () => T][]): T {
-    const total = cases.map((c) => c[0]).reduce((a, b) => a + b, 0)
-    if (total <= 0) throw new Error("Must be positive total")
+    let total = 0
+    for (const [weight] of cases) total += nonNegative(weight, "weight")
+    positive(total, "total weight")
     let r = this.rng.number() * total
 
     for (let i = 0; i < cases.length; i++) {
@@ -786,6 +801,10 @@ ${body}
   ) {
     const { from = 0, to = 1, n, inclusive = true } = config
 
+    count(n)
+    finite(from, "from")
+    finite(to, "to")
+    finite(to - from, "range span")
     // n = 0 would otherwise make di infinite and every emitted value NaN.
     const di = n === 0 ? 0 : (to - from) / n
     const max = inclusive ? n : n - 1
@@ -842,7 +861,7 @@ ${body}
     inclusive?: boolean
   }) => {
     const { to, from = 0, inclusive = true } = config
-    const d = to - from + (inclusive ? 1 : 0)
+    const d = integerRangeSize(from, to, inclusive)
     return from + Math.floor(this.random() * d)
   }
 
@@ -863,9 +882,11 @@ ${body}
     minY: number
     maxY: number
   }): Point2D => {
+    const width = integerRangeSize(minX, maxX, true)
+    const height = integerRangeSize(minY, maxY, true)
     return [
-      this.uniformRandomInt({ from: minX, to: maxX }),
-      this.uniformRandomInt({ from: minY, to: maxY }),
+      minX + Math.floor(this.random() * width),
+      minY + Math.floor(this.random() * height),
     ]
   }
 
@@ -883,9 +904,13 @@ ${body}
    *
    * @param from - The source array
    * @returns A randomly selected element
+   * @throws RangeError if the array is empty
    */
   sample = <T>(from: T[]): T => {
-    return from[Math.floor(this.rng.number() * from.length)]
+    if (from.length === 0) throw new RangeError("Cannot sample an empty array")
+    const index = Math.floor(this.rng.number() * from.length)
+    if (!(index in from)) throw new RangeError("Cannot sample a missing array item")
+    return from[index]
   }
 
   /**
@@ -896,7 +921,8 @@ ${body}
    * @returns An array of `n` randomly selected elements
    */
   samples = <T>(n: number, from: T[]): T[] => {
-    let res: T[] = []
+    count(n)
+    const res: T[] = []
     for (let i = 0; i < n; i++) {
       res.push(this.sample(from))
     }
@@ -943,6 +969,8 @@ ${body}
       at: [x, y],
       magnitude = 0.1,
     } = config
+    checkPoint([x, y])
+    nonNegative(magnitude, "magnitude")
     return [
       x + magnitude * (this.rng.number() - 0.5),
       y + magnitude * (this.rng.number() - 0.5),
@@ -959,26 +987,38 @@ ${body}
    */
   gaussian = (config?: { mean?: number; sd?: number }): number => {
     const { mean = 0, sd = 1 } = config || {}
-    const a = this.rng.number()
+    finite(mean, "mean")
+    nonNegative(sd, "sd")
+    // Avoid log(0) without changing the two draws used per sample.
+    const a = Math.max(this.rng.number(), 2 ** -53)
     const b = this.rng.number()
     const n = Math.sqrt(-2.0 * Math.log(a)) * Math.cos(2.0 * Math.PI * b)
-    return mean + n * sd
+    return finite(mean + n * sd, "Gaussian sample")
   }
 
   /**
    * Generates a Poisson-distributed random integer.
    *
-   * @param lambda - The rate parameter (both the mean and variance of the distribution)
+   * @param lambda - Mean and variance, between 0 and 1,000,000 inclusive
    * @returns A non-negative integer drawn from the Poisson distribution
    */
   poisson = (lambda: number): number => {
-    const limit = Math.exp(-lambda)
-    let prod = this.rng.number()
-    let n = 0
-    while (prod >= limit) {
-      n++
-      prod *= this.rng.number()
+    // Knuth's sampler takes O(lambda) draws. Bound the work and split large
+    // rates into independent Poisson counts so exp(-rate) never underflows.
+    if (nonNegative(lambda, "lambda") > 1_000_000) {
+      throw new RangeError("lambda must be at most 1,000,000")
     }
+    let n = 0
+    do {
+      const rate = Math.min(lambda, 700)
+      const limit = Math.exp(-rate)
+      let prod = this.rng.number()
+      while (prod >= limit) {
+        n++
+        prod *= this.rng.number()
+      }
+      lambda -= rate
+    } while (lambda > 0)
     return n
   }
 

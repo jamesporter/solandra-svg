@@ -1,3 +1,5 @@
+import { count } from "./validation.js"
+
 /**
  * Generates consecutive pairs from an array.
  *
@@ -84,6 +86,7 @@ export function sum(numbers: number[]): number {
  * ```
  */
 export function arrayOf<T>(n: number, init: () => T): T[] {
+  count(n)
   return Array.from({ length: n }, () => init())
 }
 

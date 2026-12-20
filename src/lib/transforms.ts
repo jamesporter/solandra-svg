@@ -1,3 +1,4 @@
+import { checkPoint, svgDegrees } from "./util/validation.js"
 import { Point2D } from "./util/types.js"
 
 /**
@@ -35,12 +36,10 @@ export class Transform {
    * @returns `this` for chaining
    */
   translate(x: number, y: number): Transform
-  translate(x: number | Point2D, y?: number): Transform {
-    if (Array.isArray(x)) {
-      this.transforms.push(`translate(${x[0]}, ${x[1]})`)
-    } else {
-      this.transforms.push(`translate(${x}, ${y})`)
-    }
+  translate(...args: [Point2D] | Point2D): Transform {
+    const point = args.length === 1 ? args[0] : args
+    checkPoint(point)
+    this.transforms.push(`translate(${point[0]}, ${point[1]})`)
     return this
   }
 
@@ -67,11 +66,9 @@ export class Transform {
    */
   scale(x: number, y: number): Transform
   scale(x: number | Point2D, y?: number): Transform {
-    if (Array.isArray(x)) {
-      this.transforms.push(`scale(${x[0]}, ${x[1]})`)
-    } else {
-      this.transforms.push(`scale(${x}, ${y === undefined ? x : y})`)
-    }
+    const scale: Point2D = Array.isArray(x) ? x : [x, y ?? x]
+    checkPoint(scale)
+    this.transforms.push(`scale(${scale[0]}, ${scale[1]})`)
     return this
   }
 
@@ -91,34 +88,35 @@ export class Transform {
    * @returns `this` for chaining
    */
   rotate(angle: number, x: number, y: number): Transform
-  rotate(angle: number, x?: number, y?: number): Transform {
+  rotate(angle: number, ...center: [] | Point2D): Transform {
     let extra = ""
-    if (x !== undefined && y !== undefined) {
-      extra = `, ${x}, ${y}`
+    if (center.length) {
+      checkPoint(center)
+      extra = `, ${center[0]}, ${center[1]}`
     }
-    this.transforms.push(`rotate(${(180 * angle) / Math.PI}${extra})`)
+    this.transforms.push(`rotate(${svgDegrees(angle)}${extra})`)
     return this
   }
 
   /**
    * Applies a skew transformation along the x-axis.
    *
-   * @param x - The skew angle in degrees
+   * @param x - The skew angle in radians
    * @returns `this` for chaining
    */
   skewX(x: number): Transform {
-    this.transforms.push(`skewX(${x})`)
+    this.transforms.push(`skewX(${svgDegrees(x)})`)
     return this
   }
 
   /**
    * Applies a skew transformation along the y-axis.
    *
-   * @param y - The skew angle in degrees
+   * @param y - The skew angle in radians
    * @returns `this` for chaining
    */
   skewY(y: number): Transform {
-    this.transforms.push(`skewY(${y})`)
+    this.transforms.push(`skewY(${svgDegrees(y)})`)
     return this
   }
 
@@ -129,55 +127,5 @@ export class Transform {
    */
   get string(): string {
     return this.transforms.join(" ")
-  }
-
-  /**
-   * Creates a {@link Transform} from a plain configuration object.
-   *
-   * @param config - An object specifying the transforms to apply
-   * @returns A new {@link Transform} with the specified operations
-   *
-   * @deprecated Use the fluent API via `new Transform()` (accessible as `s.T`) instead
-   */
-  static of({
-    translate,
-    scale,
-    rotate,
-    skewX,
-    skewY,
-  }: {
-    translate?: [number, number]
-    scale?: number | [number, number]
-    rotate?: number | [number, [number, number]]
-    skewX?: number
-    skewY?: number
-  }): Transform {
-    const tr = new Transform()
-
-    if (translate !== undefined) {
-      tr.translate(translate)
-    }
-    if (scale !== undefined) {
-      if (typeof scale === "object") {
-        tr.scale(...scale)
-      } else {
-        tr.scale(scale)
-      }
-    }
-    if (rotate !== undefined) {
-      if (typeof rotate === "object") {
-        tr.rotate(rotate[0], ...rotate[1])
-      } else {
-        tr.rotate(rotate)
-      }
-    }
-    if (skewX !== undefined) {
-      tr.skewX(skewX)
-    }
-    if (skewY !== undefined) {
-      tr.skewY(skewY)
-    }
-
-    return tr
   }
 }

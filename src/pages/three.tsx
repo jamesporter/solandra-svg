@@ -1,4 +1,4 @@
-import { A4InkscapeSketch } from "@/components/SVGSketch"
+import { A4Sketch } from "@/components/SVGSketch"
 import {
   isoTransform,
   perlin2,
@@ -77,7 +77,7 @@ export default function Three() {
     <PageLayout>
       <h2>Little Patterns</h2>
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling({ n: 5, type: "square", margin: 0.1 }, (pt, [dX], at) => {
             const points = s.shuffle(
@@ -122,7 +122,7 @@ export default function Three() {
         />
       </div>
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           makePath({
             s,
@@ -136,7 +136,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 5, type: "square", margin: 0.05, order: "rowFirst" },
@@ -160,7 +160,7 @@ export default function Three() {
 
       <h2>Curves</h2>
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forMargin(0.2, (start, size) => {
             const end = v.add(start, size)
@@ -180,7 +180,7 @@ export default function Three() {
 
       <h2>Arcs</h2>
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const path = s.strokedPath()
           s.forTiling(
@@ -230,7 +230,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const path = s.strokedPath()
           s.forTiling(
@@ -287,7 +287,7 @@ export default function Three() {
 
       <h2>Hatching</h2>
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const path = s.strokedPath()
           s.forTiling(
@@ -306,7 +306,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const path = s.strokedPath()
           s.forTiling(
@@ -332,7 +332,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const path = s.strokedPath((attr) => attr.strokeWidth(0.0035))
           s.forTiling(
@@ -367,7 +367,7 @@ export default function Three() {
         seed={2}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 10, type: "square", margin: 0.05 },
@@ -407,7 +407,7 @@ export default function Three() {
         seed={3}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 10, type: "square", margin: 0.05 },
@@ -453,7 +453,7 @@ export default function Three() {
         seed={4}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 10, type: "square", margin: 0.075 },
@@ -477,7 +477,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 8, type: "square", margin: 0.075, order: "rowFirst" },
@@ -496,7 +496,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 10, type: "square", margin: 0.075 },
@@ -522,7 +522,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 9, type: "square", margin: 0.075 },
@@ -549,7 +549,7 @@ export default function Three() {
         seed={7}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 8, type: "square", margin: 0.075 },
@@ -585,7 +585,7 @@ export default function Three() {
         seed={8}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 8, type: "square", margin: 0.075 },
@@ -623,7 +623,7 @@ export default function Three() {
         seed={8}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 11, type: "square", margin: 0.075 },
@@ -654,7 +654,7 @@ export default function Three() {
         seed={8}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 11, type: "square", margin: 0.075 },
@@ -691,7 +691,7 @@ export default function Three() {
 
       <h2>Isometrics</h2>
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const isofy = isoTransform(0.1)
           const { bottom, center: _center } = s.meta
@@ -720,7 +720,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const isofy = isoTransform(0.25)
           const { bottom, center: _center } = s.meta
@@ -746,7 +746,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const isofy = isoTransform(0.018)
           const { bottom, center: _center } = s.meta
@@ -764,7 +764,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const isofy = isoTransform(0.018)
           const { bottom, center: _center } = s.meta
@@ -782,7 +782,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const isofy = isoTransform(0.018)
           const { bottom, center: _center } = s.meta
@@ -833,7 +833,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center: _center } = s.meta
           const isofy = isoTransform(0.05)
@@ -855,7 +855,7 @@ export default function Three() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center: _center } = s.meta
           const isofy = isoTransform(0.05)
@@ -886,7 +886,7 @@ export default function Three() {
       />
 
       <h2>Diagrams</h2>
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const path = s.strokedPath()
           s.forTiling(

@@ -1,4 +1,5 @@
 import { Point2D, CurveConfig } from "./types.js"
+import { checkPoint, finite } from "./validation.js"
 import { default as v } from "./vectors.js"
 
 /**
@@ -17,7 +18,6 @@ import { default as v } from "./vectors.js"
  * @param config.twist - Additional rotation applied to the control point spread axis in radians
  * @returns An SVG path `C` command string (e.g. `"C x1 y1, x2 y2, x y"`)
  */
-// TODO in case where from == to, should handle in somewhat nice way?
 export function convertToSVGCubicSpec({
   from,
   to,
@@ -27,8 +27,15 @@ export function convertToSVGCubicSpec({
   polarity,
   twist,
 }: { from: Point2D; to: Point2D } & Required<CurveConfig>): string {
+  finite(curveSize, "curveSize")
+  finite(curveAngle, "curveAngle")
+  finite(bulbousness, "bulbousness")
+  finite(twist, "twist")
   const u = v.subtract(to, from)
   const d = v.magnitude(u)
+  // A repeated point has no direction. Keep the cubic and its endpoint
+  // without trying to normalise a zero-length vector.
+  if (d === 0) return `C ${from.join(" ")}, ${to.join(" ")}, ${to.join(" ")}`
   const m = v.add(from, v.scale(u, 0.5))
   const perp = v.normalise(v.rotate(u, -Math.PI / 2))
   const rotatedPerp = v.rotate(perp, curveAngle)
@@ -41,5 +48,7 @@ export function convertToSVGCubicSpec({
   const control1 = v.add(controlMid, v.scale(perpOfRot, (bulbousness * d) / 2))
   const control2 = v.add(controlMid, v.scale(perpOfRot, (-bulbousness * d) / 2))
 
+  checkPoint(control1)
+  checkPoint(control2)
   return `C ${control1.join(" ")}, ${control2.join(" ")}, ${to.join(" ")}`
 }

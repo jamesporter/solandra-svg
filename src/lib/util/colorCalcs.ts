@@ -1,3 +1,5 @@
+import { finite } from "./validation.js"
+
 /**
  * Converts a hue component to an RGB channel value.
  *
@@ -42,6 +44,9 @@ function toHexPart(n: number): string {
  * @returns An RGB hex string (e.g. `"#FF8800"`)
  */
 export function hslToRgb(h: number, s: number, l: number): string {
+  finite(h, "hue")
+  s = Math.min(1, Math.max(0, finite(s, "saturation")))
+  l = Math.min(1, Math.max(0, finite(l, "lightness")))
   let r: number
   let g: number
   let b: number

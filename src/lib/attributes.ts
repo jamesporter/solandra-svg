@@ -1,3 +1,4 @@
+import { checkPoint, finite, nonNegative, unitInterval } from "./util/validation.js"
 import { Transform } from "./transforms.js"
 import { hslToRgb } from "./util/colorCalcs.js"
 import { Point2D } from "./util/types.js"
@@ -32,13 +33,12 @@ export class Attributes {
    * @returns `this` for chaining
    */
   opacity(opacity: number): Attributes {
-    this.styleAttributes["opacity"] = opacity
+    this.styleAttributes["opacity"] = unitInterval(opacity, "opacity")
     return this
   }
 
   /**
-   * Sets the fill colour using HSL values, rendered as a hex RGB string
-   * for compatibility with Inkscape.
+   * Sets the fill colour using HSL values, rendered as a hex RGB string.
    *
    * @param hue - Hue from `0` to `360`
    * @param saturation - Saturation from `0` to `100`
@@ -72,6 +72,7 @@ export class Attributes {
     lightness: number,
     opacity?: number,
   ): Attributes {
+    if (opacity !== undefined) unitInterval(opacity, "opacity")
     this.styleAttributes[property] = hslToRgb(
       hue / 360,
       saturation / 100,
@@ -100,7 +101,7 @@ export class Attributes {
    * @returns `this` for chaining
    */
   fillOpacity(opacity: number): Attributes {
-    this.styleAttributes["fill-opacity"] = opacity
+    this.styleAttributes["fill-opacity"] = unitInterval(opacity, "opacity")
     return this
   }
 
@@ -108,7 +109,7 @@ export class Attributes {
    * Sets the fill colour using the OkLCH colour space.
    *
    * OkLCH provides perceptually uniform colour manipulation. Note that this may not
-   * be supported in all SVG renderers (e.g. older Inkscape versions), but works in modern browsers.
+   * be supported in all SVG renderers, but works in modern browsers.
    *
    * @param lightness - Perceptual lightness (typically `0` to `1`)
    * @param chroma - Colour intensity (typically `0` to `0.4`)
@@ -122,6 +123,10 @@ export class Attributes {
     hue: number,
     alpha?: number,
   ): Attributes {
+    finite(lightness, "lightness")
+    nonNegative(chroma, "chroma")
+    finite(hue, "hue")
+    if (alpha !== undefined) unitInterval(alpha, "alpha")
     this.styleAttributes["fill"] = `oklch(${lightness} ${chroma} ${hue}${
       alpha !== undefined ? ` / ${alpha * 100}%` : ""
     })`
@@ -129,8 +134,7 @@ export class Attributes {
   }
 
   /**
-   * Sets the stroke colour using HSL values, rendered as a hex RGB string
-   * for compatibility with Inkscape.
+   * Sets the stroke colour using HSL values, rendered as a hex RGB string.
    *
    * @param hue - Hue from `0` to `360`
    * @param saturation - Saturation from `0` to `100`
@@ -162,6 +166,10 @@ export class Attributes {
     hue: number,
     alpha?: number,
   ): Attributes {
+    finite(lightness, "lightness")
+    nonNegative(chroma, "chroma")
+    finite(hue, "hue")
+    if (alpha !== undefined) unitInterval(alpha, "alpha")
     this.styleAttributes["stroke"] = `oklch(${lightness} ${chroma} ${hue})`
 
     if (alpha !== undefined) {
@@ -178,7 +186,7 @@ export class Attributes {
    * @returns `this` for chaining
    */
   strokeOpacity(opacity: number): Attributes {
-    this.styleAttributes["stroke-opacity"] = opacity
+    this.styleAttributes["stroke-opacity"] = unitInterval(opacity, "opacity")
     return this
   }
 
@@ -191,7 +199,7 @@ export class Attributes {
    * @returns `this` for chaining
    */
   strokeWidth(width: number): Attributes {
-    this.styleAttributes["stroke-width"] = width
+    this.styleAttributes["stroke-width"] = nonNegative(width, "stroke width")
     return this
   }
 
@@ -226,6 +234,9 @@ export class Attributes {
    * @returns `this` for chaining
    */
   miterLimit(limit: number): Attributes {
+    if (finite(limit, "miter limit") < 1) {
+      throw new RangeError("miter limit must be at least 1")
+    }
     this.styleAttributes["stroke-miterlimit"] = limit
     return this
   }
@@ -237,6 +248,7 @@ export class Attributes {
    * @returns `this` for chaining
    */
   dashArray(...dashes: number[]): Attributes {
+    for (const dash of dashes) nonNegative(dash, "dash length")
     this.styleAttributes["stroke-dasharray"] = dashes.join(" ")
     return this
   }
@@ -248,7 +260,7 @@ export class Attributes {
    * @returns `this` for chaining
    */
   dashOffset(offset: number) {
-    this.styleAttributes["stroke-dashoffset"] = offset
+    this.styleAttributes["stroke-dashoffset"] = finite(offset, "dash offset")
     return this
   }
 
@@ -262,7 +274,7 @@ export class Attributes {
    * @returns `this` for chaining
    */
   fontSize(size: number): Attributes {
-    this.styleAttributes["font-size"] = size
+    this.styleAttributes["font-size"] = nonNegative(size, "font size")
     return this
   }
 
@@ -286,6 +298,11 @@ export class Attributes {
   fontWeight(
     weight: number | "normal" | "bold" | "lighter" | "bolder",
   ): Attributes {
+    if (typeof weight === "number") {
+      if (finite(weight, "font weight") < 1 || weight > 1000) {
+        throw new RangeError("font weight must be between 1 and 1000")
+      }
+    }
     this.styleAttributes["font-weight"] = weight
     return this
   }
@@ -340,7 +357,7 @@ export class Attributes {
    * @returns `this` for chaining
    */
   letterSpacing(spacing: number): Attributes {
-    this.styleAttributes["letter-spacing"] = spacing
+    this.styleAttributes["letter-spacing"] = finite(spacing, "letter spacing")
     return this
   }
 
@@ -417,6 +434,7 @@ export class Attributes {
     if (typeof location === "string") {
       this.attributes["transform-origin"] = location
     } else {
+      checkPoint(location)
       this.attributes["transform-origin"] = `${location[0]} ${location[1]}`
     }
     return this
@@ -472,7 +490,7 @@ export class Attributes {
   /**
    * Creates an {@link Attributes} preset with a black fill.
    *
-   * Useful when the rendering context (e.g. Inkscape) does not apply a default fill.
+   * Useful when the rendering context does not apply a default fill.
    */
   static get filled(): Attributes {
     return new Attributes().fill(0, 0, 0)
@@ -486,141 +504,6 @@ export class Attributes {
    */
   static transform(transformations: Transform): Attributes {
     return new Attributes().transform(transformations)
-  }
-
-  /**
-   * Creates an {@link Attributes} instance from a {@link Transform.of} specification.
-   *
-   * @param transformSpec - Arguments forwarded to {@link Transform.of}
-   * @returns A new {@link Attributes} with the resulting transform
-   *
-   * @deprecated Use `new Attributes().transform(new Transform().translate(...))` instead
-   */
-  static transformOf(
-    ...transformSpec: Parameters<typeof Transform.of>
-  ): Attributes {
-    return new Attributes().transform(Transform.of(...transformSpec))
-  }
-
-  /**
-   * Creates an {@link Attributes} instance from a plain configuration object.
-   *
-   * Provides an alternative to the fluent API for cases where an object literal is more convenient.
-   *
-   * @param config - An object of attribute values
-   *
-   * @deprecated Use the fluent API via `new Attributes()` (accessible as `s.A`) instead
-   */
-  static of({
-    fill,
-    fillOKLCH,
-    fillOpacity,
-    opacity,
-    stroke,
-    dashArray,
-    dashOffset,
-    lineCap,
-    lineJoin,
-    miterLimit,
-    strokeOpacity,
-    strokeWidth,
-    transform,
-    transformOrigin,
-    class: className,
-    id,
-  }: {
-    fill?: { h: number; s: number; l: number; a?: number }
-    fillOKLCH?: {
-      l: number
-      c: number
-      h: number
-      a: number
-    }
-    fillOpacity?: number
-    opacity?: number
-    stroke?: { h: number; s: number; l: number; a?: number }
-    dashArray?: number[]
-    dashOffset?: number
-    lineCap?: "butt" | "round" | "square"
-    lineJoin?: "arcs" | "bevel" | "miter" | "miter-clip" | "round"
-    miterLimit?: number
-    strokeOpacity?: number
-    strokeWidth?: number
-    transform?: Transform
-    class?: string
-    id?: string
-    transformOrigin?: Point2D | "center"
-  }): Attributes {
-    const attr = new Attributes()
-
-    if (fill !== undefined) {
-      const { h, s, l, a } = fill
-      attr.fill(h, s, l, a)
-    }
-
-    if (fillOKLCH !== undefined) {
-      const { l, c, h, a } = fillOKLCH
-      attr.fillOklch(l, c, h, a)
-    }
-
-    if (stroke !== undefined) {
-      const { h, s, l, a } = stroke
-      attr.stroke(h, s, l, a)
-    }
-
-    if (fillOpacity !== undefined) {
-      attr.fillOpacity(fillOpacity)
-    }
-
-    if (opacity !== undefined) {
-      attr.opacity(opacity)
-    }
-
-    if (dashArray !== undefined) {
-      attr.dashArray(...dashArray)
-    }
-
-    if (dashOffset !== undefined) {
-      attr.dashOffset(dashOffset)
-    }
-
-    if (lineCap !== undefined) {
-      attr.lineCap(lineCap)
-    }
-
-    if (lineJoin !== undefined) {
-      attr.lineJoin(lineJoin)
-    }
-
-    if (miterLimit !== undefined) {
-      attr.miterLimit(miterLimit)
-    }
-
-    if (strokeOpacity !== undefined) {
-      attr.strokeOpacity(strokeOpacity)
-    }
-
-    if (strokeWidth !== undefined) {
-      attr.strokeWidth(strokeWidth)
-    }
-
-    if (transform !== undefined) {
-      attr.transform(transform)
-    }
-
-    if (transformOrigin !== undefined) {
-      attr.transformOrigin(transformOrigin)
-    }
-
-    if (className !== undefined) {
-      attr.class(className)
-    }
-
-    if (id !== undefined) {
-      attr.id(id)
-    }
-
-    return attr
   }
 
   /**

@@ -1,5 +1,5 @@
 import { PageLayout } from "@/components/PageLayout"
-import { A4InkscapeSketch } from "@/components/SVGSketch"
+import { A4Sketch } from "@/components/SVGSketch"
 import { Point2D } from "@/lib"
 
 export default function Card() {
@@ -8,7 +8,7 @@ export default function Card() {
       <h2>A Card</h2>
       <p>In layers</p>
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom } = s.meta
           const margin = 0.12
@@ -52,7 +52,7 @@ export default function Card() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom } = s.meta
           const margin = 0.12

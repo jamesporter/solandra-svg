@@ -77,8 +77,8 @@ describe("Transform", () => {
   describe("skewX", () => {
     it("should skew along X axis", () => {
       const t = new Transform()
-      t.skewX(30)
-      expect(t.string).toBe("skewX(30)")
+      t.skewX(-Math.PI / 4)
+      expect(t.string).toBe("skewX(-45)")
     })
 
     it("should be chainable", () => {
@@ -91,7 +91,7 @@ describe("Transform", () => {
   describe("skewY", () => {
     it("should skew along Y axis", () => {
       const t = new Transform()
-      t.skewY(45)
+      t.skewY(Math.PI / 4)
       expect(t.string).toBe("skewY(45)")
     })
 
@@ -114,61 +114,6 @@ describe("Transform", () => {
         .scale(2)
         .rotate(Math.PI / 4)
       expect(t.string).toBe("translate(10, 20) scale(2, 2) rotate(45)")
-    })
-  })
-
-  describe("Transform.of (static factory)", () => {
-    it("should create transform with translate", () => {
-      const t = Transform.of({ translate: [10, 20] })
-      expect(t.string).toBe("translate(10, 20)")
-    })
-
-    it("should create transform with uniform scale", () => {
-      const t = Transform.of({ scale: 2 })
-      expect(t.string).toBe("scale(2, 2)")
-    })
-
-    it("should create transform with non-uniform scale", () => {
-      const t = Transform.of({ scale: [2, 3] })
-      expect(t.string).toBe("scale(2, 3)")
-    })
-
-    it("should create transform with simple rotate", () => {
-      const t = Transform.of({ rotate: Math.PI })
-      expect(t.string).toBe("rotate(180)")
-    })
-
-    it("should create transform with rotate around center", () => {
-      const t = Transform.of({ rotate: [Math.PI / 2, [0.5, 0.5]] })
-      expect(t.string).toBe("rotate(90, 0.5, 0.5)")
-    })
-
-    it("should create transform with skewX", () => {
-      const t = Transform.of({ skewX: 30 })
-      expect(t.string).toBe("skewX(30)")
-    })
-
-    it("should create transform with skewY", () => {
-      const t = Transform.of({ skewY: 45 })
-      expect(t.string).toBe("skewY(45)")
-    })
-
-    it("should combine multiple transforms", () => {
-      const t = Transform.of({
-        translate: [10, 20],
-        scale: 2,
-        rotate: Math.PI / 4,
-        skewX: 10,
-        skewY: 5,
-      })
-      expect(t.string).toBe(
-        "translate(10, 20) scale(2, 2) rotate(45) skewX(10) skewY(5)",
-      )
-    })
-
-    it("should return empty transform if no options provided", () => {
-      const t = Transform.of({})
-      expect(t.string).toBe("")
     })
   })
 })

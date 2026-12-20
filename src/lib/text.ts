@@ -1,3 +1,4 @@
+import { checkPoint } from "./util/validation.js"
 import { Attributes } from "./attributes.js"
 import { Point2D } from "./util/types.js"
 import { escapeText, indent } from "./util/internalUtil.js"
@@ -34,6 +35,7 @@ export class Text {
    */
   string(depth: number): string {
     const [x, y] = this.at
+    checkPoint(this.at)
     return indent(
       `<text x="${x}" y="${y}"${this.attributes.string}>${escapeText(
         this.content,

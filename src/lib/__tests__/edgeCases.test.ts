@@ -1,85 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { Attributes } from "../attributes"
-import { Transform } from "../transforms"
 import { Path } from "../path"
 import { SolandraSvg } from "../svg"
 import { parsePathData } from "./helpers/pathData"
-
-// Corners of the API that the example-driven tests skip: deprecated factories
-// that are still published, and the segment kinds that only some code paths
-// construct. They are part of the surface consumers can reach, so they are
-// covered here.
-
-describe("deprecated Attributes factories", () => {
-  it("Attributes.transform wraps a Transform", () => {
-    const attr = Attributes.transform(new Transform().translate(0.5, 0.25))
-    expect(attr.string).toContain(`transform="translate(0.5, 0.25)"`)
-  })
-
-  it("Attributes.transformOf builds the transform from a spec", () => {
-    const attr = Attributes.transformOf({
-      translate: [0.5, 0.25],
-      rotate: Math.PI / 2,
-      scale: 2,
-    })
-
-    expect(attr.string).toBe(Attributes.transform(
-      Transform.of({ translate: [0.5, 0.25], rotate: Math.PI / 2, scale: 2 }),
-    ).string)
-    expect(attr.string).toContain("translate(0.5, 0.25)")
-    expect(attr.string).toContain("rotate(90)")
-    expect(attr.string).toContain("scale(2, 2)")
-  })
-
-  it("Attributes.of applies the opacity and stroke options the fluent API has", () => {
-    const attr = Attributes.of({
-      fillOpacity: 0.4,
-      strokeOpacity: 0.6,
-      strokeWidth: 0.03,
-      transform: new Transform().scale(3),
-      transformOrigin: "center",
-    })
-
-    expect(attr.string).toContain("fill-opacity:0.4")
-    expect(attr.string).toContain("stroke-opacity:0.6")
-    expect(attr.string).toContain("stroke-width:0.03")
-    expect(attr.string).toContain(`transform="scale(3, 3)"`)
-    expect(attr.string).toContain(`transform-origin="center"`)
-  })
-
-  it("Attributes.of sets the same declarations as the equivalent fluent chain", () => {
-    const fromConfig = Attributes.of({
-      fill: { h: 200, s: 80, l: 50, a: 0.5 },
-      stroke: { h: 0, s: 0, l: 0 },
-      strokeWidth: 0.01,
-      lineCap: "round",
-      id: "x",
-    })
-    const fluent = new Attributes()
-      .fill(200, 80, 50, 0.5)
-      .stroke(0, 0, 0)
-      .strokeWidth(0.01)
-      .lineCap("round")
-      .id("x")
-
-    // The two build their style declarations in a different order, which CSS
-    // does not care about, so compare the sets of declarations.
-    const declarations = (attributes: Attributes) =>
-      attributes.string
-        .match(/style="([^"]*)"/)![1]
-        .split(";")
-        .map((d) => d.trim())
-        .filter(Boolean)
-        .sort()
-
-    expect(declarations(fromConfig)).toEqual(declarations(fluent))
-    expect(fromConfig.string).toContain(`id="x"`)
-  })
-
-  it("Attributes.of returns empty attributes for an empty config", () => {
-    expect(Attributes.of({}).string).toBe("")
-  })
-})
 
 describe("OkLCH colours", () => {
   it("omit the alpha component when none is given", () => {
@@ -255,17 +178,17 @@ describe("drawing edge cases", () => {
     expect(exclusive).toEqual([])
   })
 
-  it("uniformRandomInt with an empty exclusive range always returns from", () => {
+  it("uniformRandomInt rejects an empty exclusive range", () => {
     const s = new SolandraSvg(100, 100, 1)
-    for (let i = 0; i < 20; i++) {
-      expect(s.uniformRandomInt({ from: 3, to: 3, inclusive: false })).toBe(3)
-    }
+    expect(() =>
+      s.uniformRandomInt({ from: 3, to: 3, inclusive: false }),
+    ).toThrow(RangeError)
   })
 
   it("proportionately rejects a zero or negative total", () => {
     const s = new SolandraSvg(100, 100, 1)
-    expect(() => s.proportionately([])).toThrow("Must be positive total")
-    expect(() => s.proportionately([[0, () => 1]])).toThrow("Must be positive total")
-    expect(() => s.proportionately([[-1, () => 1]])).toThrow("Must be positive total")
+    expect(() => s.proportionately([])).toThrow(RangeError)
+    expect(() => s.proportionately([[0, () => 1]])).toThrow(RangeError)
+    expect(() => s.proportionately([[-1, () => 1]])).toThrow(RangeError)
   })
 })

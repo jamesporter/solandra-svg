@@ -97,7 +97,7 @@ describe("Path", () => {
         rX: 0.5,
         rY: 0.5,
         largeArc: true,
-        xAxisRotation: 45,
+        xAxisRotation: Math.PI / 4,
       })
       expect(path.segments[1]).toMatchObject({
         kind: "arc",
@@ -106,9 +106,15 @@ describe("Path", () => {
           rX: 0.5,
           rY: 0.5,
           largeArc: true,
-          xAxisRotation: 45,
+          xAxisRotation: Math.PI / 4,
         },
       })
+    })
+
+    it("converts arc angles to SVG degrees only when rendering", () => {
+      const path = new Path(Attributes.empty).moveTo([0, 0])
+      path.arcTo([1, 1], { xAxisRotation: -Math.PI / 4 })
+      expect(path.string(0)).toContain("A 1 1 -45 0 0 1 1")
     })
 
     it("should default sweep to match largeArc (same-ellipse arcs)", () => {

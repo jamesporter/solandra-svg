@@ -241,61 +241,6 @@ describe("Attributes", () => {
     })
   })
 
-  describe("Attributes.of static factory", () => {
-    it("should create attributes from object config", () => {
-      const attr = Attributes.of({
-        fill: { h: 0, s: 100, l: 50 },
-        strokeWidth: 0.01,
-        class: "my-class",
-      })
-      expect(attr.string).toMatch(/fill:#FF0000/)
-      expect(attr.string).toMatch(/stroke-width:0\.01/)
-      expect(attr.string).toMatch(/class="my-class"/)
-    })
-
-    it("should handle all options", () => {
-      const attr = Attributes.of({
-        fill: { h: 120, s: 100, l: 50, a: 0.5 },
-        stroke: { h: 0, s: 100, l: 50 },
-        strokeWidth: 0.02,
-        lineCap: "round",
-        lineJoin: "miter",
-        miterLimit: 4,
-        dashArray: [0.1, 0.05],
-        dashOffset: 0.02,
-        opacity: 0.9,
-        id: "my-id",
-        class: "my-class",
-      })
-      expect(attr.string).toMatch(/fill:#00FF00/)
-      expect(attr.string).toMatch(/fill-opacity:0\.5/)
-      expect(attr.string).toMatch(/stroke:#FF0000/)
-      expect(attr.string).toMatch(/stroke-width:0\.02/)
-      expect(attr.string).toMatch(/stroke-linecap:round/)
-      expect(attr.string).toMatch(/stroke-linejoin:miter/)
-      expect(attr.string).toMatch(/stroke-miterlimit:4/)
-      expect(attr.string).toMatch(/stroke-dasharray:0\.1 0\.05/)
-      expect(attr.string).toMatch(/stroke-dashoffset:0\.02/)
-      expect(attr.string).toMatch(/opacity:0\.9/)
-      expect(attr.string).toMatch(/id="my-id"/)
-      expect(attr.string).toMatch(/class="my-class"/)
-    })
-
-    it("should handle fillOKLCH", () => {
-      const attr = Attributes.of({
-        fillOKLCH: { l: 0.7, c: 0.15, h: 180, a: 0.8 },
-      })
-      expect(attr.string).toMatch(/oklch/)
-    })
-
-    it("should handle transformOrigin", () => {
-      const attr = Attributes.of({
-        transformOrigin: [0.5, 0.5],
-      })
-      expect(attr.string).toMatch(/transform-origin="0\.5 0\.5"/)
-    })
-  })
-
   describe("chaining", () => {
     it("should allow chaining multiple methods", () => {
       const attr = new Attributes()

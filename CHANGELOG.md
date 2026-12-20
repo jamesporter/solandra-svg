@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Breaking changes
+
+- Pass radians to `skewX`, `skewY` and `arcTo`'s `xAxisRotation`. Convert old
+  values with `degrees * Math.PI / 180`. Colour hues still use degrees.
+- Removed `Attributes.of`, `Attributes.transformOf` and `Transform.of`. Use the
+  fluent builders, for example `s.A.fill(210, 80, 50).transform(s.T.scale(2))`.
+- Removed `UNSTABLE_imageInkscapeReady` and `UNSTABLE_imageSrcInkscapeReady`.
+  Use `s.image` and `s.imageSrc()` for standard SVG output with pixel dimensions.
+- Invalid dimensions, iteration counts, drawing coordinates, empty sampling
+  ranges and invalid distribution parameters now raise `RangeError`. Normalising
+  a zero vector and scaling a zero-length domain also raise `RangeError`.
+
+### Fixed
+
+- Large Poisson rates no longer hang. Rates above 1,000,000 are rejected.
+- A curve with identical endpoints produces a finite, zero-length cubic.
+- A throwing group callback restores its parent and propagates the error.
+- HSL saturation and lightness are clamped before converting to RGB.
+- Text and attributes replace characters forbidden by XML 1.0 with U+FFFD.
+
 ## [0.9.0]
 
 ### Fixed

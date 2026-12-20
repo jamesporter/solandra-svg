@@ -2,6 +2,14 @@ import { Point2D, CurveConfig, ArcConfig } from "./util/types.js"
 import { convertToSVGCubicSpec } from "./util/curveCalcs.js"
 import { Attributes } from "./attributes.js"
 import v from "./util/vectors.js"
+import {
+  checkPoint,
+  count,
+  finite,
+  nonNegative,
+  positive,
+  svgDegrees,
+} from "./util/validation.js"
 import { indent } from "./util/internalUtil.js"
 
 /**
@@ -93,6 +101,8 @@ function cloneSegment(segment: PathSegment): PathSegment {
  * @internal
  */
 function segmentToString(segment: PathSegment, previous?: Point2D): string {
+  // Segments can be edited via map() or directly, so validate at render time.
+  if (segment.kind !== "close") checkPoint(segment.to)
   switch (segment.kind) {
     case "move":
       return `M ${segment.to.join(" ")}`
@@ -112,17 +122,22 @@ function segmentToString(segment: PathSegment, previous?: Point2D): string {
         ...segment.config,
       })
     case "bezier":
+      checkPoint(segment.control1)
+      checkPoint(segment.control2)
       return `C ${segment.control1.join(" ")}, ${segment.control2.join(
         " ",
       )}, ${segment.to.join(" ")}`
     case "quadratic":
+      checkPoint(segment.control)
       return `Q ${segment.control.join(" ")}, ${segment.to.join(" ")}`
     case "arc": {
       const {
         config: { rX, rY, largeArc, sweep, xAxisRotation },
         to,
       } = segment
-      return `A ${rX} ${rY} ${xAxisRotation} ${largeArc ? 1 : 0} ${
+      nonNegative(rX, "rX")
+      nonNegative(rY, "rY")
+      return `A ${rX} ${rY} ${svgDegrees(xAxisRotation)} ${largeArc ? 1 : 0} ${
         sweep ? 1 : 0
       } ${to[0]} ${to[1]}`
     }
@@ -384,6 +399,10 @@ export class Path {
     rotate: number = 0,
     align: "topLeft" | "center" = "center",
   ): Path {
+    count(n)
+    if (n < 3) throw new RangeError("A polygon needs at least 3 sides")
+    nonNegative(radius, "radius")
+    finite(rotate, "rotation")
     const c = align === "topLeft" ? v.add(at, [radius, radius]) : at
 
     this.moveTo(v.polarToCartesian(c, radius, rotate))
@@ -410,6 +429,8 @@ export class Path {
     height: number,
     align: "topLeft" | "center" = "center",
   ): Path {
+    nonNegative(width, "ellipse width")
+    nonNegative(height, "ellipse height")
     const [cX, cY]: Point2D =
       align === "center" ? at : [at[0] + width / 2, at[1] + height / 2]
 
@@ -446,6 +467,10 @@ export class Path {
     angle: number = 0,
     rate: number = 0.005,
   ): Path {
+    count(n)
+    positive(l, "spiral segment length")
+    nonNegative(rate, "spiral growth rate")
+    finite(angle, "angle")
     let a = angle
     let r = l
 
@@ -481,6 +506,7 @@ export class Path {
    * @returns `this` for chaining
    */
   chaikin(n: number = 2): Path {
+    count(n)
     // With fewer than three segments there are no corners to cut.
     if (this.segments.length < 3) return this
     for (let k = 0; k < n; k++) {

@@ -1,3 +1,4 @@
+import { finite } from "./validation.js"
 import { Point2D } from "./types.js"
 
 /**
@@ -48,9 +49,10 @@ export const scaler = ({
   minRange,
   maxRange,
 }: ScaleConfig): ((n: number) => number) => {
-  const rangeS = maxRange - minRange
-  const domainS = maxDomain - minDomain
-  return (n) => minRange + (rangeS * (n - minDomain)) / domainS
+  const rangeS = finite(maxRange - minRange, "range span")
+  const domainS = finite(maxDomain - minDomain, "domain span")
+  if (domainS === 0) throw new RangeError("The domain must have non-zero length")
+  return (n) => finite(minRange + (rangeS * (n - minDomain)) / domainS, "scaled value")
 }
 
 /**

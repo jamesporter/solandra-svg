@@ -1,3 +1,4 @@
+import { checkPoint } from "./validation.js"
 import { dot } from "./vectors.js"
 import { Point2D } from "./types.js"
 
@@ -121,6 +122,7 @@ seedNoise(0)
  * @returns The Perlin noise value at `(ax, ay)`
  */
 export function perlin2(ax: number, ay: number): number {
+  checkPoint([ax, ay])
   let X = Math.floor(ax)
   let Y = Math.floor(ay)
 

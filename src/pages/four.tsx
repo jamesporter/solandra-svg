@@ -1,5 +1,5 @@
 import { PageLayout } from "@/components/PageLayout"
-import { A4InkscapeSketch } from "@/components/SVGSketch"
+import { A4Sketch } from "@/components/SVGSketch"
 import { isoTransform, Point2D, v } from "@/lib"
 
 export default function Four() {
@@ -7,7 +7,7 @@ export default function Four() {
     <PageLayout>
       <h1>More plots</h1>
       <h2>Early ideas for different colours</h2>
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center: _center } = s.meta
 
@@ -42,7 +42,7 @@ export default function Four() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center } = s.meta
           const points: Point2D[] = []
@@ -71,7 +71,7 @@ export default function Four() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center } = s.meta
 
@@ -99,7 +99,7 @@ export default function Four() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const pathOne = s.strokedPath()
           const pathTwo = s.strokedPath((attr) => attr.stroke(220, 90, 40))
@@ -161,7 +161,7 @@ export default function Four() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center: _center } = s.meta
           const pathOne = s.strokedPath().moveTo([0.1, 0.1])
@@ -181,7 +181,7 @@ export default function Four() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center: _center } = s.meta
           const pathOne = s.strokedPath().moveTo([0.1, bottom / 2])
@@ -207,7 +207,7 @@ export default function Four() {
         }}
       />
 
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forTiling(
             { n: 3, type: "square", margin: 0.175 },

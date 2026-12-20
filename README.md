@@ -20,6 +20,33 @@ s.times(25, () => {
 
 ![Sample](./sample.svg)
 
+## Angles and inputs
+
+Use radians for all geometry, including `rotate`, `skewX`, `skewY` and the
+`xAxisRotation` option on `arcTo`. Solandra converts to degrees when writing
+SVG. HSL and OKLCH colour hues use degrees.
+
+```ts
+const style = s.A.stroke(210, 80, 50).noFill().transform(s.T.skewX(Math.PI / 12))
+s.path(style).moveTo([0.1, 0.2]).arcTo([0.7, 0.5], {
+  rX: 0.4, rY: 0.2, xAxisRotation: Math.PI / 4,
+})
+```
+
+Invalid numeric inputs raise a `RangeError`. Path and text coordinates are
+checked when rendering because they can change after creation.
+Text and attributes replace invalid XML characters with U+FFFD.
+
+- Use positive, finite canvas dimensions and non-negative integer counts.
+  A zero count visits no cells. An inclusive `range` with zero steps still
+  visits the starting value.
+- Supply a non-empty array to `sample` or to `samples` when drawing at least
+  one item. Integer ranges must contain at least one possible result.
+- Use probabilities, opacity and gradient offsets between 0 and 1. Weights
+  must be non-negative and have a positive, finite total.
+- `poisson` accepts rates from 0 through 1,000,000. Its running time grows
+  with the rate.
+
 ## For LLMs
 
 This repo contains a `llm.md` file that can be used to provide context to a Large Language Model. It contains a markdown description of solandra-svg along with annotated code examples and a tutorial based on examples within/used by `src/pages`.
