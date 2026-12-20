@@ -1,6 +1,7 @@
-import { useState } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Download, RotateCcw } from "lucide-react"
-import { SolandraSvg } from "@/lib"
+import { Hero } from "./studio/Hero"
+import { defaults, ribbon } from "./studio/art"
 import coordinates from "../../examples/coordinates.svg"
 import plot from "../../examples/plot.svg"
 import rosette from "../../examples/rosette.svg"
@@ -48,14 +49,14 @@ function Gallery() {
         Pick a drawing. Save its code as <code>{current.file}.mjs</code> and run{" "}
         <code>node {current.file}.mjs</code> in your project.
       </p>
-      <div className="mt-4 grid grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-3 gap-3">
         {sketches.map((sketch) => (
           <button
             type="button"
             key={sketch.file}
             aria-pressed={sketch === current}
             onClick={() => select(sketch)}
-            className="cursor-pointer overflow-hidden rounded-lg border bg-background text-sm font-medium hover:border-sky-500 aria-pressed:ring-2 aria-pressed:ring-sky-500"
+            className="cursor-pointer overflow-hidden rounded-lg border bg-background text-sm font-medium hover:border-violet-400 aria-pressed:ring-2 aria-pressed:ring-violet-400"
           >
             <img
               src={sketch.image}
@@ -102,13 +103,18 @@ function sourceFor(target: Target, lines: number, hue: number, seed: number) {
   const sketch = `import { SolandraSvg } from "solandra-svg"
 
 const s = new SolandraSvg(800, 500, ${seed})
-s.times(${lines}, (i) => {
+s.path(s.A.fill(231, 51, 6)).rect(s.meta.center, 1, 0.625)
+const sway = 0.1 * s.random()
+s.times(${lines}, i => {
   const t = i / ${lines}
-  const y = 0.1 + 0.425 * t
-  const bend = 0.85 - t + s.random() * 0.08
-  s.strokedPath(a => a.stroke(${hue} + 150 * t, 80, 48))
-    .moveTo([0.06, y])
-    .cubicTo([0.38, bend], [0.62, 0.625 - bend], [0.94, y])
+  const y = 0.23 + 0.18 * t
+  s.strokedPath(a => a.stroke(${hue} + 202 * t, 100, 68)
+    .strokeWidth(0.002))
+    .moveTo([-0.03, y])
+    .cubicTo([0.24, -0.48 + 1.25 * t], [0.31, 0.96 - t],
+      [0.5, 0.28 + sway - 0.09 * t])
+    .cubicTo([0.74, -0.48 + t], [0.74, 1.04 - 1.28 * t],
+      [1.03, y])
 })`
 
   switch (target) {
@@ -134,131 +140,131 @@ document.body.append(image)`
 }
 
 export function QuickStart() {
-  const [lines, setLines] = useState(40)
-  const [hue, setHue] = useState(195)
-  const [seed, setSeed] = useState(42)
+  const [settings, setSettings] = useState(defaults)
+  const { lines, hue, seed } = settings
   const [target, setTarget] = useState<Target>("Browser")
-
-  const s = new SolandraSvg(800, 500, seed)
-  s.times(lines, (i) => {
-    const t = i / lines
-    const y = 0.1 + 0.425 * t
-    const bend = 0.85 - t + s.random() * 0.08
-    s.strokedPath((a) => a.stroke(hue + 150 * t, 80, 48))
-      .moveTo([0.06, y])
-      .cubicTo([0.38, bend], [0.62, 0.625 - bend], [0.94, y])
-  })
-  const src = s.imageSrc()
+  const src = useMemo(() => ribbon(settings).imageSrc(), [settings])
   const controls = [
-    { name: "Lines", value: lines, set: setLines, min: 1, max: 80 },
-    { name: "Hue", value: hue, set: setHue, min: 0, max: 359 },
-    { name: "Seed", value: seed, set: setSeed, min: 1, max: 100 },
-  ]
+    { name: "Lines", key: "lines", min: 1, max: 80 },
+    { name: "Hue", key: "hue", min: 0, max: 359 },
+    { name: "Seed", key: "seed", min: 1, max: 100 },
+  ] as const
+
+  useEffect(() => {
+    const id = location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [])
 
   return (
     <>
-      <h1>Solandra SVG</h1>
-      <p className="text-lg">
-        Draw generative art in JavaScript or TypeScript. Solandra turns paths,
-        colours and a random seed into an SVG with no runtime dependencies.
-      </p>
-      <div className="my-6 grid items-center gap-6 sm:grid-cols-[1.65fr_1fr]">
-        <img
-          src={src}
-          alt="A ribbon of coloured curves"
-          width="800"
-          height="500"
-          className="w-full rounded-xl border bg-white"
-        />
-        <div className="grid gap-5">
-          {controls.map(({ name, value, set, min, max }) => (
-            <div key={name}>
-              <div className="mb-2 flex justify-between text-sm font-medium">
-                <span>{name}</span>
-                <span className="font-mono">{value}</span>
+      <Hero src={src} settings={settings} setSettings={setSettings} />
+      <section id="playground" aria-labelledby="sketch-heading">
+        <div className="studio-content">
+          <h2 id="sketch-heading">Sketch playground</h2>
+          <p>
+            Adjust the curves from the laptop screen. Copy the code to recreate
+            your drawing.
+          </p>
+          <div className="playground-grid">
+            <div>
+              <img
+                src={src}
+                alt="A ribbon of coloured curves"
+                width="800"
+                height="500"
+                className="w-full rounded-xl border"
+              />
+              <div className="grid gap-5 mt-6">
+                {controls.map(({ name, key, min, max }) => (
+                  <div key={name}>
+                    <div className="mb-3 flex justify-between text-sm font-medium">
+                      <span>{name}</span>
+                      <span className="font-mono">{settings[key]}</span>
+                    </div>
+                    <Slider
+                      aria-label={name}
+                      value={[settings[key]]}
+                      min={min}
+                      max={max}
+                      onValueChange={([next]) =>
+                        setSettings({ ...settings, [key]: next })
+                      }
+                    />
+                  </div>
+                ))}
+                <div className="flex items-center justify-between text-sm">
+                  <a
+                    href={src}
+                    download="ribbon.svg"
+                    className="inline-flex items-center gap-1.5"
+                  >
+                    <Download className="size-4" /> Save SVG
+                  </a>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5"
+                    onClick={() => setSettings(defaults)}
+                  >
+                    <RotateCcw className="size-4" /> Reset
+                  </button>
+                </div>
+                <p>
+                  The seed controls the bend. Use the same seed, settings and
+                  library version to recreate the curves.
+                </p>
               </div>
-              <Slider
-                aria-label={name}
-                value={[value]}
-                min={min}
-                max={max}
-                onValueChange={([next]) => set(next)}
+            </div>
+            <div>
+              <div
+                role="group"
+                aria-label="Choose an environment"
+                className="targets"
+              >
+                {(Object.keys(targets) as Target[]).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={target === name}
+                    onClick={() => setTarget(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <SmallCopyText text="npm install solandra-svg" />
+              <details className="my-2 text-sm">
+                <summary className="cursor-pointer">
+                  Using pnpm or Yarn?
+                </summary>
+                <div className="mt-2 grid gap-2">
+                  <SmallCopyText text="pnpm add solandra-svg" />
+                  <SmallCopyText text="yarn add solandra-svg" />
+                </div>
+              </details>
+              <p>{targets[target].hint}</p>
+              <Source
+                code={sourceFor(target, lines, hue, seed)}
+                filename={targets[target].file}
               />
             </div>
-          ))}
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <a
-              href={src}
-              download="ribbon.svg"
-              className="inline-flex items-center gap-1.5"
-            >
-              <Download className="size-4" /> Save SVG
-            </a>
-            <button
-              type="button"
-              className="inline-flex cursor-pointer items-center gap-1.5"
-              onClick={() => {
-                setLines(40)
-                setHue(195)
-                setSeed(42)
-              }}
-            >
-              <RotateCcw className="size-4" /> Reset
-            </button>
           </div>
         </div>
+      </section>
+      <div className="guide mx-auto max-w-[800px] px-5">
+        <h2>Find your way around the canvas</h2>
+        <p>
+          The width is always 1 drawing unit. On this 800 × 500 canvas,
+          <code> s.meta.bottom</code> is 500 / 800 = 0.625. Coordinates increase
+          right and down. Use <code>s.meta.center</code> to centre a shape at
+          any aspect ratio.
+        </p>
+        <img
+          src={coordinates}
+          alt="Top left [0, 0], centre [0.5, 0.3125], bottom right [1, 0.625]"
+          className="my-4 w-full"
+        />
+        <Gallery />
       </div>
-      <h2>Run this sketch</h2>
-      <SmallCopyText text="npm install solandra-svg" />
-      <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-sky-700 dark:text-sky-300">
-          Using pnpm or Yarn?
-        </summary>
-        <div className="mt-2 grid gap-2">
-          <SmallCopyText text="pnpm add solandra-svg" />
-          <SmallCopyText text="yarn add solandra-svg" />
-        </div>
-      </details>
-      <div
-        role="group"
-        aria-label="Choose an environment"
-        className="my-4 flex gap-2"
-      >
-        {(Object.keys(targets) as Target[]).map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={target === name}
-            onClick={() => setTarget(name)}
-            className="cursor-pointer rounded-md border px-4 py-2 text-sm font-medium hover:border-sky-500 aria-pressed:bg-sky-700 aria-pressed:text-white"
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <p>{targets[target].hint}</p>
-      <Source
-        code={sourceFor(target, lines, hue, seed)}
-        filename={targets[target].file}
-      />
-      <p>
-        The third argument, <code>{seed}</code>, seeds the random number
-        generator. Move the seed slider and watch the curves shift. Restore the
-        same seed, settings and library version to recreate the drawing.
-      </p>
-      <h2>Find your way around the canvas</h2>
-      <p>
-        The width is always 1 drawing unit. On this 800 × 500 canvas,
-        <code> s.meta.bottom</code> is 500 / 800 = 0.625. Coordinates increase
-        right and down. Use <code>s.meta.center</code> to centre a shape at any
-        aspect ratio.
-      </p>
-      <img
-        src={coordinates}
-        alt="Top left [0, 0], centre [0.5, 0.3125], bottom right [1, 0.625]"
-        className="my-4 w-full"
-      />
-      <Gallery />
     </>
   )
 }

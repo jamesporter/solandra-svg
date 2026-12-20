@@ -1,36 +1,82 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./studio.css";
 
 @custom-variant dark (&:is(.dark *));
 
-h1 {
-  @apply text-sky-600 dark:text-sky-400 text-2xl lg:text-4xl my-4;
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
 }
 
-h2 {
-  @apply text-sky-700 dark:text-sky-300 text-xl lg:text-3xl my-4;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-weight: 570;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    margin: 0.35em 0 0.75em;
+  }
+  h2 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    margin: 1.55em 0 0.45em;
+  }
+  h3 {
+    font-size: 1.4rem;
+    margin: 1.3em 0 0.6em;
+  }
+  p {
+    color: var(--copy);
+    margin-bottom: 0.6em;
+    line-height: 1.65;
+  }
+  a {
+    color: var(--ink);
+    font-weight: 550;
+  }
+  a:hover {
+    color: var(--foreground);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  summary {
+    color: var(--ink);
+  }
 }
-
-h3 {
-  @apply text-sky-800 dark:text-sky-200 text-lg lg:text-xl my-4;
+.guide {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
 }
-
-p {
-  @apply text-zinc-800 dark:text-zinc-300 mb-2;
+.guide h2 {
+  scroll-margin-top: 1em;
 }
-
-a {
-  @apply font-semibold text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-200;
+.guide p code {
+  font-size: 0.9em;
+  color: var(--foreground);
+}
+.guide > img {
+  border-radius: 12px;
 }
 
 .sourceContainer {
-  background-color: #152137;
+  max-width: 100%;
+  background-color: #10111d;
   min-width: 0;
   font-size: 0.875rem;
   padding: 1em;
   margin: 1em 0;
-  border-radius: 0.5em;
+  border: 1px solid #ffffff1c;
+  border-radius: 12px;
   overflow-x: auto;
+  line-height: 1.55;
 }
 
 .sourceContainer code {
@@ -42,7 +88,7 @@ a {
 }
 
 .hljs-keyword {
-  color: #f6ad55;
+  color: #bda5ff;
 }
 
 .hljs-string {
@@ -65,31 +111,9 @@ a {
   color: #c3dafe;
 }
 
-.ctas {
-  display: flex;
-  flex-direction: row;
-}
-
-.ctas div {
-  background-color: #fcf0f0;
-  padding: 1em 0.5em;
-  border-radius: 0.5em;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.ctas div:not(:first-child) {
-  margin-left: 1em;
-}
-
-.ctas div p {
-  text-align: center;
-  padding-top: 0.5em;
-}
-
 :root {
+  --ink: #5942b8;
+  --copy: #47495e;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -125,17 +149,19 @@ a {
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
+  --background: #090a12;
+  --ink: #b5a5ff;
+  --copy: #babbcc;
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
+  --popover: #191a29;
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.92 0.004 286.32);
   --primary-foreground: oklch(0.21 0.006 285.885);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
+  --muted: #171825;
   --muted-foreground: oklch(0.705 0.015 286.067);
   --accent: oklch(0.274 0.006 286.033);
   --accent-foreground: oklch(0.985 0 0);
@@ -200,9 +226,6 @@ a {
   * {
     @apply border-border outline-ring/50;
   }
-  /* Stop the rubber-band bounce past the top/bottom of the page, which
-     otherwise exposes the plain background above the gradient nav bar
-     and below the footer. Only the y axis, so swipe navigation still works. */
   html,
   body {
     overscroll-behavior-y: none;

@@ -19,8 +19,7 @@ export function Home() {
 
   return (
     <>
-      <PageLayout>
-        <QuickStart />
+      <PageLayout intro={<QuickStart />}>
         <h2>Keep exploring</h2>
         <p>
           Open the <Link to="/api">API reference</Link> or try a sketch in{" "}

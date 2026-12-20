@@ -15,7 +15,7 @@ export function ThemeSwitcher() {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className="flex flex-row items-center gap-0.5 rounded-full bg-background/70 p-0.5 shadow-sm"
+      className="flex flex-row items-center gap-0.5 rounded-full bg-muted p-0.5 border"
     >
       {options.map(({ value, label, Icon }) => {
         const selected = theme === value
@@ -33,7 +33,7 @@ export function ThemeSwitcher() {
               "text-muted-foreground hover:text-foreground hover:bg-accent",
               "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
               selected &&
-                "bg-sky-600 text-sky-50 hover:bg-sky-600 hover:text-sky-50 dark:bg-sky-500 dark:text-sky-950"
+                "bg-background text-foreground shadow-sm ring-1 ring-border",
             )}
           >
             <Icon className="size-4" />

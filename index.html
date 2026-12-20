@@ -5,13 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Solandra SVG</title>
+    <title>Solandra SVG — Generative art and pen plotting</title>
+    <meta
+      name="description"
+      content="Draw generative SVG art with JavaScript or TypeScript. Try live sketches, copy the code and export paths for a pen plotter."
+    />
     <script>
-      // Apply the saved (or system) theme before first paint to avoid a flash
+      // Apply the saved theme or default to dark before first paint to avoid a flash
       // of the wrong theme. Must match the storageKey used by ThemeProvider.
       ;(function () {
         try {
-          var stored = localStorage.getItem("solandra-theme")
+          var stored = localStorage.getItem("solandra-theme") || "dark"
           var theme =
             stored === "light" || stored === "dark"
               ? stored
