@@ -255,16 +255,10 @@ s.path(s.A.fillGradient("sky")).rect(s.meta.center, 0.7, 0.5)`}
       </p>
       <h2>Transforms</h2>
       <p>
-        Native SVG transforms such as translations, rotations and scales can be
-        composed with the <span className="font-mono">Transform</span> helpers
-        or the fluent <span className="font-mono">Attributes.transform</span>{" "}
-        chain. Combine operations with{" "}
-        <span className="font-mono">Transform.of</span>, or set an origin via{" "}
-        <span className="font-mono">transformOrigin</span> to rotate and scale
-        around specific points. Though in many cases for creative coding you
-        might more directly want to derive your own transforms or shapes, for
-        example by using utility functions imported via{" "}
-        <span className="font-mono">v</span>.
+        Chain transforms on <code>s.T</code> and apply them with{" "}
+        <code>s.A.transform(s.T.rotate(Math.PI / 4).skewX(Math.PI / 8))</code>.
+        All geometric angles, including skew and arc rotation, use radians.
+        Use <code>transformOrigin</code> to rotate and scale around a point.
       </p>
       <h2>Iteration (across 'canvas')</h2>
       <p>
@@ -637,7 +631,7 @@ s.times(200, () => {
         className="bg-zinc-100"
       />
       <h3>sample</h3>
-      <p>Select one item uniformly from an array.</p>
+      <p>Select one item uniformly from a non-empty array.</p>
       <Source
         code={`const palette: [number, number, number][] = [
   [210, 80, 60],
@@ -796,7 +790,7 @@ s.forHorizontal({ n: hues.length, margin: 0.05 }, (_, d, c, i) => {
         className="bg-zinc-100"
       />
       <h3>poisson</h3>
-      <p>Sample counts from a Poisson distribution.</p>
+      <p>Sample counts from a Poisson distribution with a rate from 0 to 1,000,000.</p>
       <Source
         code={`s.times(10, () => {
   const petals = Math.max(3, s.poisson(6))

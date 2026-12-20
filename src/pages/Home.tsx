@@ -360,7 +360,7 @@ export function Home() {
           height={480}
           sketch={(s) => {
             s.times(35, () => {
-              const size = s.gaussian({ sd: 0.2, mean: 0.25 })
+              const size = Math.abs(s.gaussian({ sd: 0.2, mean: 0.25 }))
               s.strokedPath((attr) =>
                 attr
                   .stroke(0, 0, ink)
@@ -372,7 +372,7 @@ export function Home() {
 
         <Source
           code={`s.times(35, () => {
-  const size = s.gaussian({ sd: 0.2, mean: 0.25 })
+  const size = Math.abs(s.gaussian({ sd: 0.2, mean: 0.25 }))
   s.strokedPath((attr) =>
     attr
       .stroke(0, 0, ${ink})
@@ -481,14 +481,14 @@ s.times(4, (n) => {
               attr
                 .stroke(0, 0, ink)
                 .fill(210, 90, l(50), 0.5)
-                .transform(s.T.skewX(20))
+                .transform(s.T.skewX(Math.PI / 9))
             ).rect([0.3, 0.3], 0.2, 0.3)
 
             s.strokedPath((attr) =>
               attr
                 .stroke(0, 0, ink)
                 .fill(210, 90, l(60), 0.5)
-                .transform(s.T.skewY(20))
+                .transform(s.T.skewY(Math.PI / 9))
             ).rect([0.3, 0.3], 0.2, 0.3)
           }}
         />

@@ -12,17 +12,19 @@ export function SVGSketch({
   sketch,
   width,
   height,
+  seed = 1,
   style = {},
   className,
 }: {
   sketch: Sketch
   width: number
   height: number
+  seed?: number
   style?: any
   className?: string
 }) {
   const isDark = useIsDark()
-  const svg = new SolandraSvg(width, height, 1)
+  const svg = new SolandraSvg(width, height, seed)
   sketch(svg, isDark)
   return (
     <img
@@ -51,27 +53,13 @@ export function A4ishSketch({ sketch }: { sketch: Sketch }) {
   )
 }
 
-export function A4InkscapeSketch({
-  sketch,
-  seed = 1,
-}: {
-  sketch: Sketch
-  seed?: number
-}) {
-  const isDark = useIsDark()
-  const svg = new SolandraSvg(297, 210, seed)
-  sketch(svg, isDark)
-
+export function A4Sketch({ sketch, seed }: { sketch: Sketch; seed?: number }) {
   return (
-    <img
-      src={svg.UNSTABLE_imageSrcInkscapeReady()}
-      style={{
-        width: 297 * 2,
-        height: 210 * 2,
-        maxWidth: "90%",
-        display: "block",
-        margin: "20px auto",
-      }}
+    <SVGSketch
+      width={594}
+      height={420}
+      sketch={sketch}
+      seed={seed}
       className="bg-white shadow"
     />
   )

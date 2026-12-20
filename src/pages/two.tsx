@@ -1,4 +1,4 @@
-import { A4InkscapeSketch } from "@/components/SVGSketch"
+import { A4Sketch } from "@/components/SVGSketch"
 import { perlin2, Point2D, v } from "@/lib"
 
 import { useState } from "react"
@@ -13,9 +13,8 @@ export default function Two() {
   return (
     <PageLayout>
       <h1>More plots</h1>
-      <p>With new, hopefully more Inkscape ready approach</p>
       <h2>Third Set</h2>
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom, center } = s.meta
           const path = s.strokedPath().moveTo(center)
@@ -29,7 +28,7 @@ export default function Two() {
           })
         }}
       />
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           s.forHorizontal(
             { n: 30, margin: 0.1 },
@@ -52,7 +51,7 @@ export default function Two() {
           )
         }}
       />
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const points = s.shuffle(
             s.build(
@@ -77,7 +76,7 @@ export default function Two() {
           onChange={(evt) => setNoiseX(parseFloat(evt.target.value))}
         />
       </div>
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const d = 0.005
           s.times(200, (n) => {
@@ -134,7 +133,7 @@ export default function Two() {
           onChange={(evt) => setN(parseInt(evt.target.value))}
         />
       </div>
-      <A4InkscapeSketch
+      <A4Sketch
         sketch={(s) => {
           const { bottom } = s.meta
           const N = nMaze || 64

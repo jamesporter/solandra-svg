@@ -1,3 +1,4 @@
+import { checkPoint, nonNegative, unitInterval } from "./util/validation.js"
 import { hslToRgb } from "./util/colorCalcs.js"
 import { Point2D } from "./util/types.js"
 import { escapeAttribute, indent } from "./util/internalUtil.js"
@@ -56,6 +57,8 @@ export abstract class Gradient {
     lightness: number,
     opacity?: number,
   ): this {
+    unitInterval(offset, "gradient offset")
+    if (opacity !== undefined) unitInterval(opacity, "opacity")
     this.stops.push({
       offset,
       color: hslToRgb(hue / 360, saturation / 100, lightness / 100),
@@ -124,6 +127,8 @@ export class LinearGradient extends Gradient {
   ) {
     super(id)
     const { from = [0, 0], to = [1, 0], units = "objectBoundingBox" } = config
+    checkPoint(from)
+    checkPoint(to)
     this.from = from
     this.to = to
     this.units = units
@@ -179,6 +184,9 @@ export class RadialGradient extends Gradient {
       focus,
       units = "objectBoundingBox",
     } = config
+    checkPoint(at)
+    if (focus) checkPoint(focus)
+    nonNegative(r, "gradient radius")
     this.at = at
     this.r = r
     this.focus = focus

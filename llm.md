@@ -16,7 +16,7 @@ This is the main class of the library. It is responsible for creating the SVG el
 
 The `Path` class is used to define the geometry of an SVG shape. You can create a new path using `s.path()` or more specific methods like `s.strokedPath()`. Once you have a path object, you can use methods like `moveTo()`, `lineTo()`, `arcTo()`, and `curveTo()` to define its shape.
 
-`arcTo(point, config?)` accepts an optional config: `rX`/`rY` (radii, defaulting to the x/y distance to the target), `xAxisRotation` (degrees), `largeArc` (take the longer way around the ellipse) and `sweep` (draw in the clockwise direction; defaults to the value of `largeArc`, so set it explicitly to get the mirrored pair of arcs).
+`arcTo(point, config?)` accepts an optional config: `rX`/`rY` (radii, defaulting to the x/y distance to the target), `xAxisRotation` (radians), `largeArc` (take the longer way around the ellipse) and `sweep` (draw in the clockwise direction; defaults to the value of `largeArc`, so set it explicitly to get the mirrored pair of arcs).
 
 ### `Attributes` Class
 
@@ -31,6 +31,8 @@ Drawings are not limited to paths. `s.text(content, at, attributes?)` adds an SV
 `s.linearGradient(id, config?)` and `s.radialGradient(id, config?)` define a gradient in the drawing's `<defs>`; colours are added with `.stop(offset, hue, saturation, lightness, opacity?)`. Reference one from any path or text with `attr.fillGradient(id)` or `attr.strokeGradient(id)`.
 
 ### `Transform` Class
+
+Use radians for every geometric angle, including `skewX`, `skewY` and arc rotation. Colour hues in HSL and OKLCH remain in degrees.
 
 The `Transform` class is used to apply transformations to a path, such as rotation, scaling, and skewing. You can create a new `Transform` object using `s.T` and then chain methods like `rotate()`, `scale()`, and `skewX()` to define the transformation.
 
@@ -140,7 +142,7 @@ This example demonstrates how to draw ellipses.
 
 ```typescript
 s.times(35, () => {
-  const size = s.gaussian({ sd: 0.2, mean: 0.25 })
+  const size = Math.abs(s.gaussian({ sd: 0.2, mean: 0.25 }))
   s.strokedPath((attr) =>
     attr.fill(s.sample([130, 200, 210]), 90, 40, 0.2)
   ).ellipse(s.randomPoint(), size, size / 1.25)

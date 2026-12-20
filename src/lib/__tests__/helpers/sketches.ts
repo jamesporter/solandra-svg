@@ -66,7 +66,7 @@ export function randomSketch(
     s.forHorizontal({ n: 4, margin: 0.02 }, (at, delta) => {
       s.path(s.A.fill(0, 0, 20, 0.2)).rect(at, delta[0], delta[1], "topLeft")
     })
-    s.group(s.A.transform(s.T.scale(0.5).skewX(0.1)), () => {
+    s.group(s.A.transform(s.T.scale(0.5).skewX(Math.PI / 1800)), () => {
       s.forVertical({ n: 3 }, (_, __, center) => {
         s.filledPath((a) => a.opacity(0.3)).ellipse(center, 0.1, 0.05)
       })

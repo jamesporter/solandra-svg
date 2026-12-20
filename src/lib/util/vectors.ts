@@ -1,3 +1,4 @@
+import { positive } from "./validation.js"
 import { Point2D } from "./types.js"
 
 /**
@@ -59,9 +60,10 @@ export const rotate = ([x, y]: Point2D, a: number): Point2D => [
  *
  * @param p - The vector to normalise
  * @returns A unit vector in the same direction as `p`
+ * @throws RangeError if the vector length is zero or non-finite
  */
 export const normalise = (p: Point2D): Point2D => {
-  const m = magnitude(p)
+  const m = positive(magnitude(p), "vector length")
   return [p[0] / m, p[1] / m]
 }
 

@@ -37,7 +37,7 @@ export type ArcConfig = {
   rX?: number
   /** Vertical radius of the arc ellipse. */
   rY?: number
-  /** Rotation of the arc ellipse's x-axis in degrees. */
+  /** Rotation of the arc ellipse's x-axis in radians. */
   xAxisRotation?: number
   /** Whether the arc should take the longer path (arc greater than pi). */
   largeArc?: boolean

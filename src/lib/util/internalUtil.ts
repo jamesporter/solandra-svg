@@ -10,6 +10,10 @@ export function indent(line: string, amount: number) {
   return "  ".repeat(amount) + line
 }
 
+// XML 1.0 excludes most control characters and lone UTF-16 surrogates.
+// Replace them before XML escaping or URI encoding, preserving valid pairs.
+const invalidXml = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu
+
 /**
  * Escapes a value for use inside a double-quoted XML attribute.
  *
@@ -21,11 +25,7 @@ export function indent(line: string, amount: number) {
  * @internal
  */
 export function escapeAttribute(value: string | number): string {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
+  return escapeText(String(value)).replace(/"/g, "&quot;")
 }
 
 /**
@@ -41,6 +41,7 @@ export function escapeAttribute(value: string | number): string {
  */
 export function escapeText(value: string): string {
   return value
+    .replace(invalidXml, "\uFFFD")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
