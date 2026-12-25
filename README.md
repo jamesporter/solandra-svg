@@ -12,7 +12,6 @@ In a project folder with Node.js installed, run
 npm install solandra-svg
 ```
 
-To try the release candidate once published, use `npm install solandra-svg@1.0.0-rc.1`.
 The package includes TypeScript declarations and supports both ES modules and
 CommonJS. In CommonJS use `const { SolandraSvg } = require("solandra-svg")`.
 
@@ -225,15 +224,14 @@ explaining why.
 
 Solandra-SVG applies the core, relevant bits of [Solandra](https://github.com/jamesporter/solandra) to SVG for static renders. It supports HTML-ish concepts (classes, ids), groups and layers, and focuses on generative art and pen-plotting workflows. Output is an SVG string (or data URI) suitable for the browser, a sketchbook preview, or an `.svg` file.
 
-## Publishing a release candidate
+## Publishing a stable release
 
-After the checks pass, inspect the generated package. Use the `next` tag
-for the candidate to leave the stable `latest` tag in place.
+Set the release version in the root `package.json` and run the checks above.
+The repository root is private. Inspect and publish the generated package
+from `package/`.
 
 ```bash
-pnpm build:package  # generates ./package
-pnpm verify:package # smoke-test the built ESM + CJS artifacts
 cd package
 npm pack --dry-run
-npm publish --tag next
+npm publish --tag latest
 ```

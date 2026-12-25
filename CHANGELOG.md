@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0]
+
+First stable release. The library and TypeScript declarations are unchanged
+from `1.0.0-rc.1`.
+
 ## [1.0.0-rc.1]
 
 ### Added
